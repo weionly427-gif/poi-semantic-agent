@@ -64,6 +64,15 @@ test('指定地标覆盖模拟车机位置，并以地标为中心搜索',async(
   assert.equal(requests[1].searchParams.get('location'),'121.42,31.22');
   assert.equal(requests[1].searchParams.get('radius'),'1000');
   assert.equal(search.places[0].name,'加油站');
+  const crossCity=[];
+  await homeSearch({...frame,scope:{type:'landmark',name:'静安寺'}},{city:'北京',anchor:'中关村'},async url=>{
+    crossCity.push(new URL(url));
+    return new Response(JSON.stringify({status:'1',pois:url.pathname.endsWith('/text')
+      ? [{name:'静安寺',location:'121.44,31.22'}] : [{id:'gas-2',name:'加油站',distance:'700'}]}));
+  },'test');
+  assert.equal(crossCity[0].searchParams.get('keywords'),'静安寺');
+  assert.equal(crossCity[0].searchParams.has('region'),false);
+  assert.equal(crossCity[1].searchParams.get('location'),'121.44,31.22');
 });
 
 test('行政区按区域文本搜索，不使用车机地标或虚构中心',async()=>{

@@ -23,7 +23,8 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
   if (!frame.ready || !['search', 'modify_search','list'].includes(frame.intent)) return empty('');
   const scope = frame.scope || {};
   if (['along_route','route_event','destination'].includes(scope.type)) return empty('当前没有导航路线，无法执行沿途或终点附近检索。', 'route_unavailable');
-  const city = scope.city?.trim() || home?.city?.trim() || '';
+  const explicitPlace = ['landmark','district'].includes(scope.type);
+  const city = scope.city?.trim() || (explicitPlace ? '' : home?.city?.trim() || '');
   const district = scope.type === 'district' ? scope.name.trim() : '';
   const anchor = scope.type === 'landmark' ? scope.name.trim()
     : scope.type === 'area' ? scope.area?.trim() || ''
