@@ -123,7 +123,7 @@ P0 / P1 / P2 只表示开发顺序。解析时允许同一句话命中多行。�
 
 | 输入 | 期望 JSON 片段 |
 |---|---|
-| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"area","area":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
+| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"landmark","name":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
 | 最多绕10分钟，最好5分钟以内 | `{"constraints":[{"field":"detour_time","op":"lte","value":10,"unit":"min"}],"preferences":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
 | 最多绕10分钟，不，最多5分钟 | `{"constraints":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
 | 找现在营业的咖啡店或便利店，两种都得开着 | `{"target":{"any_of":[{"category":"coffee_shop"},{"category":"convenience_store"}]},"constraints":[{"field":"open_now","op":"eq","value":true}]}` |
@@ -172,22 +172,23 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 
 ## 评测字段约定
 
-本节补齐评测必须的字段约定，不改变前文四组框架。**当前运行约定**以本节为准；明确标为“待代码适配”的内容仅供后续设计，当前模型不应输出这些新字段或枚举值。
+本节补齐评测必须的字段约定，不改变前文四组框架。与前文冲突时以本节为准。
 
 ### 1. 搜索范围类型拆分
 
-`landmark` 与 `district` 的拆分**待代码适配后启用**。当前运行和评测继续使用已有的 `area` 类型和 `area` 字段：
+`scope.type` 的新输出使用以下 5 种类型。旧版 `area` / `area` 与 `route_event` 仅为历史结果兼容保留，不作为新输出：
 
-| 当前 type | 含义 | 示例 | 附带字段 |
+| type | 含义 | 示例 | 附带字段 |
 |---|---|---|---|
 | `nearby` | 车辆当前位置附近 | 附近找个餐厅 | 无 |
-| `area` | 用户指定的地标、行政区或商圈 | 静安寺高档餐厅 / 朝阳区找个酒店 | `area` |
+| `landmark` | 以某个地点为中心 | 静安寺高档餐厅 / 中山公园附近 | `name` |
+| `district` | 行政区或商圈范围 | 朝阳区找个酒店 | `name` |
 | `along_route` | 沿当前路线 | 顺路找个加油站 | 无 |
 | `destination` | 终点附近 | 终点附近找停车场 | 无 |
-| `route_event` | 路线上的指定事件附近 | 下高速前找个加油站 | `event`、`relation` |
 
-- 用户说出具体地点时，当前统一输出 `{"type":"area","area":"地点名"}`，不把车辆位置当成用户指定的地点。例如“静安寺高档餐厅”仍使用 `{"type":"area","area":"静安寺"}`。
-- 待代码适配后，再将能定位成点的地点拆为 `{"type":"landmark","name":"地点名"}`，将行政区或商圈拆为 `{"type":"district","name":"区域名"}`。这两种格式目前不能用于线上输出或回归验收。
+- 用户说出具体地点时，使用 `landmark` 或 `district`，不把车辆位置当成用户指定的地点。
+- 能定位成点的地点用 `{"type":"landmark","name":"地点名"}`；行政区或商圈用 `{"type":"district","name":"区域名"}`。
+- 旧版 `{"type":"area","area":"地点名"}` 仍可作为上一轮语义回传；由于它没有区分点和区域，不自动改写成 `landmark`，以免把行政区误当作单点。
 
 ### 2. 距离统一写法
 
@@ -200,9 +201,9 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 ### 3. 位置缺失的分工
 
 - 一期不读取车辆定位。“附近”只输出 `scope.type = nearby`，不因缺少定位而反问。
-- 二阶段执行时，`nearby` 需要车辆位置或测试配置中的位置；没有位置时应提示用户提供地点，不能猜测城市或地点。统一状态名 `location_unavailable` 待代码适配后启用。
-- 当前 `area` 表示用户指定地点，不依赖车辆位置；演示检索仍需测试城市。未来的 `landmark` / `district` 也不应依赖车辆位置。
-- “未指定城市时默认本城市”中的“本城市”来自二阶段的车辆位置或测试配置；两者都缺失时，应提示补充位置。正式返回 `location_unavailable` 待代码适配。
+- 二阶段执行时，`nearby` 需要车辆位置或测试配置中的位置；没有位置时返回 `location_unavailable`，提示用户提供地点，不能猜测城市或地点。
+- `landmark` / `district` 不依赖车辆位置；演示检索可选填测试城市，以减少同名地点歧义。
+- “未指定城市时默认本城市”中的“本城市”来自二阶段的车辆位置或测试配置。两者都缺失时，`nearby` 按 `location_unavailable` 处理；明确给出地标或区域时，仍可按指定地点检索。
 
 ### 4. 类别枚举
 
@@ -269,4 +270,4 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 | call / favorite / add_waypoint | 识别 | 当前不执行；统一返回 `unsupported` 待代码适配 |
 | out_of_domain（播放音乐、太热了） | 输出域外意图，保留原文 | 不执行 |
 
-- 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时应提示不可执行。统一状态名 `route_unavailable` 待代码适配。
+- 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时返回 `route_unavailable`。

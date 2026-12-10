@@ -23,8 +23,8 @@ scope 额外支持 city_ref="current_city" 或 city=显式城市。默认本城�
 使用下列规格理解话术，给出完整的当前轮语义。继承相关条件，明确改口才覆盖；新搜索独立处理。
 必填 intent，枚举 ${intents.join(', ')}。可选 target,scope,constraints,preferences,preference_order,missing,ambiguity,tasks。没有的字段省略。
 target 支持 category,brand,name,raw,any_of,reference。reference 可含 ordinal(从1开始),label,candidate_id,list_version。只在用户输入上下文提供的候选列表中绑定真实ID，缺列表仅保留引用。
-scope 支持 type (nearby,along_route,destination,area,route_event),area,event,relation。只记录用户表达，不补车况或默认范围。
-距离数值只能放在 constraints 或 preferences 的条件中，不能放在 scope。scope 禁止 distance、radius、unit 等额外字段。例如“找静安寺附近500米以内的咖啡厅”应包含 target={"category":"coffee_shop"},scope={"type":"area","area":"静安寺"},constraints=[{"field":"distance","op":"lte","value":500,"unit":"m"}]。200米、300米及其他距离使用同一字段结构；“以内”使用 lte。
+scope.type 使用 nearby、landmark、district、along_route、destination。车辆当前位置附近用 nearby，不读取或猜测位置；明确的单点地标用 landmark 和 name，行政区或商圈用 district 和 name。旧历史中的 area/area 可以读取，但新输出不再使用。沿途的事件可用 along_route 的 event、relation 表达。
+距离数值只能放在 constraints 或 preferences 的条件中，不能放在 scope。scope 禁止 distance、radius、unit 等额外字段。例如“找静安寺附近500米以内的咖啡厅”应包含 target={"category":"coffee_shop"},scope={"type":"landmark","name":"静安寺"},constraints=[{"field":"distance","op":"lte","value":500,"unit":"m"}]。200米、300米及其他距离使用同一字段结构；“以内”使用 lte，公里换算为米。
 人均价格的“以上”和“以下”均含本数，分别用 gte 和 lte；“超过”和“低于”分别用 gt 和 lt。例如“人均100元以下”用 price_per_person lte 100 CNY。
 constraints 与 preferences 为条件数组。每项有 field，可有 op,value,unit,raw,direction,reference；op 枚举 ${operators.join(', ')}。组合条件用 {"any_of":[条件,...]} 或 {"all_of":[条件,...]}。range 用二元素数组，模糊词保留raw。prefer方向用lower或higher。用户排序才给 preference_order 字段名数组。
 ambiguity 是 {type,field?,raw?,alternatives?}。tasks 是明确多个目标时的有序语义对象数组。
@@ -37,7 +37,7 @@ const str = s=>typeof s==='string' && s.trim().length>0;
 const strings = a=>Array.isArray(a) && a.every(str);
 const optional = (v, k, test)=>!(k in v)||test(v[k]);
 const frameFields = ['intent','target','scope','constraints','preferences','preference_order','missing','ambiguity','tasks','dialogue','follow_up','ready','result_count'];
-const scopeFields = ['type','area','event','relation','city_ref','city'];
+const scopeFields = ['type','name','area','event','relation','city_ref','city'];
 function checkFields(value, allowed, path){
   if(!value || typeof value!=='object' || Array.isArray(value)) return;
   const extra=Object.keys(value).filter(k=>!allowed.includes(k));
@@ -70,7 +70,7 @@ export function validate(v){
   checkFields(v?.scope,scopeFields,'scope');
   const ok=keys(v,frameFields) &&
     intents.includes(v.intent) && optional(v,'target',target) &&
-    optional(v,'scope',s=>keys(s,scopeFields)&&['nearby','along_route','destination','area','route_event'].includes(s.type)&&['area','event','relation','city'].every(k=>optional(s,k,str))&&optional(s,'city_ref',x=>x==='current_city')) &&
+    optional(v,'scope',s=>keys(s,scopeFields)&&['nearby','landmark','district','along_route','destination','area','route_event'].includes(s.type)&&['name','area','event','relation','city'].every(k=>optional(s,k,str))&&optional(s,'city_ref',x=>x==='current_city')&&(!['landmark','district'].includes(s.type)||str(s.name))) &&
     ['constraints','preferences'].every(k=>optional(v,k,a=>Array.isArray(a)&&a.every(condition))) &&
     ['preference_order','missing'].every(k=>optional(v,k,strings)) &&
     optional(v,'ambiguity',a=>keys(a,['type','field','raw','alternatives'])&&str(a.type)&&['field','raw'].every(k=>optional(a,k,str))&&optional(a,'alternatives',strings)) &&

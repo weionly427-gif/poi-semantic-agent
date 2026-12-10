@@ -26,12 +26,11 @@ http.createServer(async(req,res)=>{
     data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }catch{return reply(400,{error:'请求正文不是有效的 UTF-8 JSON'})}
   if(!data || typeof data!=='object')return reply(400,{error:'请求正文需要 JSON 对象'});
-  const home=data.home;
-  if(home!=null && (typeof home.city!=='string'||typeof home.anchor!=='string'||home.city.length>80||home.anchor.length>120||
-    (home.candidates!=null && (!Array.isArray(home.candidates)||home.candidates.length>10))))
+  const home=data.home ?? {city:'',anchor:''};
+  if(typeof home.city!=='string'||typeof home.anchor!=='string'||home.city.length>80||home.anchor.length>120||
+    (home.candidates!=null && (!Array.isArray(home.candidates)||home.candidates.length>10)))
     return reply(400,{error:'home 需要 city 和 anchor 字符串'});
   if(req.url==='/search'){
-    if(!home)return reply(400,{error:'缺少 home 测试位置'});
     try{validate(data.frame)}catch{return reply(400,{error:'frame 不符合一阶段语义 JSON 格式'})}
     return reply(200,await homeSearch(data.frame,home));
   }

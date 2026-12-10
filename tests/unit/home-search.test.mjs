@@ -50,3 +50,57 @@ test('无中心、无效单位和超出接口范围时不忽略用户距离',asy
     assert.ok(search.message);
   }
 });
+
+test('指定地标覆盖模拟车机位置，并以地标为中心搜索',async()=>{
+  const requests=[];
+  const frame={intent:'search',ready:true,target:{category:'gas'},scope:{type:'landmark',name:'中山公园'},constraints:[{field:'distance',op:'lte',value:1000,unit:'m'}]};
+  const search=await homeSearch(frame,{city:'上海',anchor:'静安寺'},async url=>{
+    requests.push(new URL(url));
+    return new Response(JSON.stringify({status:'1',pois:url.pathname.endsWith('/text')
+      ? [{name:'中山公园',location:'121.42,31.22'}] : [{id:'gas-1',name:'加油站',distance:'700'}]}));
+  },'test');
+  assert.equal(requests.length,2);
+  assert.equal(requests[0].searchParams.get('keywords'),'中山公园');
+  assert.equal(requests[1].searchParams.get('location'),'121.42,31.22');
+  assert.equal(requests[1].searchParams.get('radius'),'1000');
+  assert.equal(search.places[0].name,'加油站');
+});
+
+test('行政区按区域文本搜索，不使用车机地标或虚构中心',async()=>{
+  const requests=[];
+  const frame={intent:'search',ready:true,target:{category:'hotel'},scope:{type:'district',name:'朝阳区'}};
+  const search=await homeSearch(frame,{city:'北京',anchor:'天安门'},async url=>{
+    requests.push(new URL(url));
+    return new Response(JSON.stringify({status:'1',pois:[{id:'hotel-1',name:'朝阳酒店'}]}));
+  },'test');
+  assert.equal(requests.length,1);
+  assert.ok(requests[0].pathname.endsWith('/text'));
+  assert.equal(requests[0].searchParams.get('region'),'朝阳区');
+  assert.equal(requests[0].searchParams.get('keywords'),'酒店');
+  assert.equal(requests[0].searchParams.has('location'),false);
+  assert.equal(search.places[0].name,'朝阳酒店');
+  const noVehicleRequests=[];
+  const noVehicle=await homeSearch(frame,{city:'',anchor:''},async url=>{
+    noVehicleRequests.push(new URL(url));
+    return new Response(JSON.stringify({status:'1',pois:[{id:'hotel-2',name:'另一家酒店'}]}));
+  },'test');
+  assert.equal(noVehicleRequests.length,1);
+  assert.equal(noVehicleRequests[0].searchParams.get('region'),'朝阳区');
+  assert.equal(noVehicle.places[0].name,'另一家酒店');
+});
+
+test('缺少附近位置与路线时返回明确状态，指定地标不依赖车机位置',async()=>{
+  const nearby={intent:'search',ready:true,target:{category:'gas'},scope:{type:'nearby'}};
+  const missing=await homeSearch(nearby,{city:'',anchor:''},async()=>{throw Error('不应请求高德')},'test');
+  assert.equal(missing.status,'location_unavailable');
+  const route=await homeSearch({...nearby,scope:{type:'along_route'}},{city:'',anchor:''},async()=>{throw Error('不应请求高德')},'test');
+  assert.equal(route.status,'route_unavailable');
+  const requests=[];
+  const landmark=await homeSearch({...nearby,scope:{type:'landmark',name:'静安寺'}},{city:'',anchor:''},async url=>{
+    requests.push(new URL(url));
+    return new Response(JSON.stringify({status:'1',pois:url.pathname.endsWith('/text')
+      ? [{name:'静安寺',location:'121.44,31.22'}] : [{id:'gas-1',name:'加油站',distance:'100'}]}));
+  },'test');
+  assert.equal(requests[0].searchParams.has('region'),false);
+  assert.equal(landmark.places.length,1);
+});

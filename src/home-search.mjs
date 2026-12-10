@@ -19,21 +19,27 @@ function priceFilter(condition) {
   };
 }
 export async function homeSearch(frame, home, fetcher = fetch, key = process.env.AMAP_WEB_KEY) {
-  const empty = message => ({message, places: []});
+  const empty = (message, status) => ({...(status ? {status} : {}), message, places: []});
   if (!frame.ready || !['search', 'modify_search','list'].includes(frame.intent)) return empty('');
-  if (['along_route','route_event','destination'].includes(frame.scope?.type)) return empty('首页处于非导航态，请指定附近的地点。');
+  const scope = frame.scope || {};
+  if (['along_route','route_event','destination'].includes(scope.type)) return empty('当前没有导航路线，无法执行沿途或终点附近检索。', 'route_unavailable');
+  const city = scope.city?.trim() || home?.city?.trim() || '';
+  const district = scope.type === 'district' ? scope.name.trim() : '';
+  const anchor = scope.type === 'landmark' ? scope.name.trim()
+    : scope.type === 'area' ? scope.area?.trim() || ''
+    : scope.type === 'nearby' ? home?.anchor?.trim() || ''
+    : scope.type === 'district' ? ''
+    : scope.city && scope.city !== home?.city?.trim() ? '' : home?.anchor?.trim() || '';
+  if (scope.type === 'nearby' && !anchor) return empty('无法获取当前位置，请提供一个附近的地标。', 'location_unavailable');
+  if (!city && !anchor && !district) return empty('缺少位置或搜索城市，请提供地点。', 'location_unavailable');
   if (!key) return empty('尚未配置高德 Web 服务密钥 AMAP_WEB_KEY。');
-  const city = frame.scope?.city || home.city.trim();
-  if (!city) return empty('请填写测试城市，再提交指令。');
   const target = frame.target || {};
   const keywords = [target.brand, target.name, labels.get(target.category)].filter(Boolean).join(' ') || target.raw;
   if (!keywords || target.any_of) return empty('请指定一种地点再搜索。');
-  const anchor = frame.scope?.area || (frame.scope?.city && frame.scope.city !== home.city.trim() ? '' : home.anchor.trim());
-  if (!anchor && frame.scope?.type === 'nearby') return empty('请在首页填写当前位置附近的地标，再提交指令。');
   const distanceLimits = (frame.constraints || []).filter(c => c.field === 'distance' && ['lte','lt'].includes(c.op));
   if (distanceLimits.some(c => typeof c.value !== 'number' || !Number.isFinite(c.value) || c.value <= 0 || !['m','km'].includes(c.unit))) return empty('距离上限需要使用有效的米或公里数值。');
   const maxDistance = distanceLimits.length ? Math.min(...distanceLimits.map(c => c.value * (c.unit === 'km' ? 1000 : 1))) : null;
-  if (maxDistance !== null && !anchor) return empty('请指定搜索中心地标，才能按距离范围查找。');
+  if (maxDistance !== null && !anchor) return empty('距离上限需要搜索中心，请指定地标而非行政区。');
   if (maxDistance > 50000) return empty('周边查询暂支持50公里以内的距离上限，请缩小范围。');
   const radius = maxDistance === null ? 3000 : Math.ceil(maxDistance);
   const filters = [];
@@ -52,9 +58,9 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
     if (filter) filters.push(filter);
     else remainingConstraints.push(condition);
   }
-  async function query(path, params) {
+  async function query(path, params, region = city) {
     const url = new URL('https://restapi.amap.com/v5/place/' + path);
-    url.search = new URLSearchParams({key, ...(path === 'text' ? {region:city, city_limit:'true'} : {}), ...params});
+    url.search = new URLSearchParams({key, ...(path === 'text' && region ? {region, city_limit:'true'} : {}), ...params});
     const response = await fetcher(url, {signal:AbortSignal.timeout(7000)});
     if (!response.ok) throw Error();
     const body = await response.json();
@@ -83,7 +89,7 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
       const result = await query(center ? 'around' : 'text', {
         keywords, show_fields:'business,children', page_size:String(pageSize), page_num:String(page),
         ...(center ? {location:center.location, radius:String(radius), sortrule:'weight'} : {})
-      });
+      }, district || city);
       if (result.error) return empty(result.error);
       for (const poi of result.pois) {
         if (poi.id && poi.name && inRange(poi) && filters.every(filter => filter(poi))) candidates.set(poi.id, poi);
@@ -103,7 +109,8 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
       distance:distanceValue(p.distance)
     }));
     const rangeLabel = radius >= 1000 ? radius / 1000 + ' 公里' : radius + ' 米';
-    const area = center ? city + ' · ' + center.name + '周边 ' + rangeLabel : city;
+    const area = center ? [city, center.name + '周边 ' + rangeLabel].filter(Boolean).join(' · ')
+      : [city && city !== district ? city : '', district].filter(Boolean).join(' · ') || city;
     return {places, message:area + (places.length ? ' · 高德综合排序' : (filters.length ? ' · 本次候选中没有可确认符合价格条件的地点' : ' · 未找到匹配地点')) + (requiresMichelinEvidence ? '；无米其林身份数据，仅按人均价格核验' : '') + (places.length && (remainingConstraints.length || frame.preferences?.length) ? '；附加条件尚未核验' : '')};
   } catch { return empty('暂时无法连接高德，请稍后重试。'); }
 }

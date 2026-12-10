@@ -6,6 +6,18 @@ const result = value => ({dialogue:{relation:'new_task',rule_id:'T40'},...value}
 const previous={intent:'search',target:{category:'restaurant'},scope:{type:'area',area:'中山公园'}};
 
 test('兼容旧版历史 JSON',()=>validate(previous));
+test('新地点范围使用 name，旧 area 历史仍可读取',async()=>{
+  for(const type of ['landmark','district']){
+    validate({intent:'search',target:{category:'gas'},scope:{type,name:type==='landmark'?'静安寺':'朝阳区'}});
+  }
+  assert.throws(()=>validate({intent:'search',scope:{type:'landmark'}}),/字段校验/);
+  validate(previous);
+  const frame=await parse('静安寺附近找咖啡店',{key:'test',fetcher:async()=>wrap(result({
+    intent:'search',target:{category:'coffee_shop'},scope:{type:'landmark',name:'静安寺'}
+  }))});
+  assert.deepEqual(frame.scope,{type:'landmark',name:'静安寺'});
+  assert.equal(frame.ready,true);
+});
 test('距离写入scope时指出具体非法字段，重试保留距离条件',async()=>{
   const invalid=result({intent:'search',target:{category:'coffee_shop'},scope:{type:'nearby',area:'静安寺',distance:500,unit:'m'}});
   assert.throws(()=>validate(invalid),/scope\.distance、scope\.unit/);
