@@ -26,6 +26,7 @@ target 支持 category,brand,name,raw,any_of,reference。reference 可含 ordina
 scope.type 使用 nearby、landmark、district、along_route、destination。车辆当前位置附近用 nearby，不读取或猜测位置；明确的单点地标用 landmark 和 name，行政区或商圈用 district 和 name。旧历史中的 area/area 可以读取，但新输出不再使用。沿途的事件可用 along_route 的 event、relation 表达。
 距离数值只能放在 constraints 或 preferences 的条件中，不能放在 scope。scope 禁止 distance、radius、unit 等额外字段。例如“找静安寺附近500米以内的咖啡厅”应包含 target={"category":"coffee_shop"},scope={"type":"landmark","name":"静安寺"},constraints=[{"field":"distance","op":"lte","value":500,"unit":"m"}]。200米、300米及其他距离使用同一字段结构；“以内”使用 lte，公里换算为米。
 已有搜索任务中单独说“再近一点”时，默认给 distance 增加 500 米硬上限；若已有更小的硬上限则保留更小值，不能放宽。首次只说“近一点”仍只表达偏好。奶茶店使用类别 tea_shop，不当作咖啡店。
+“好一点的地方/店”是固定评分条件：无明确参照店时 constraints 包含 {"field":"rating","op":"gte","value":4.6}；明确说比候选列表中的某家好一点时，包含 {"field":"rating","op":"relative","value":0.1,"reference":该候选引用}，由程序根据候选评分换算成 gte。不得只给 rating higher 偏好。缺目标类别时仍保留评分条件并追问目标。
 人均价格的“以上”和“以下”均含本数，分别用 gte 和 lte；“超过”和“低于”分别用 gt 和 lt。例如“人均100元以下”用 price_per_person lte 100 CNY。
 constraints 与 preferences 为条件数组。每项有 field，可有 op,value,unit,raw,direction,reference；op 枚举 ${operators.join(', ')}。组合条件用 {"any_of":[条件,...]} 或 {"all_of":[条件,...]}。range 用二元素数组，模糊词保留raw。prefer方向用lower或higher。用户排序才给 preference_order 字段名数组。
 ambiguity 是 {type,field?,raw?,alternatives?}。tasks 是明确多个目标时的有序语义对象数组。
@@ -155,6 +156,18 @@ export async function parse(text,{previous=null,candidates=[],choices=[],fetcher
         Object.values(obj).forEach(checkRefs);
       }
       checkRefs(result);
+      for(const condition of result.constraints || []){
+        if(condition.field!=='rating' || condition.op!=='relative' || !Number.isFinite(condition.value) || !condition.reference) continue;
+        const reference=condition.reference;
+        const candidate=candidates.find(c=>(reference.candidate_id ? c.candidate_id===reference.candidate_id : c.ordinal===reference.ordinal) &&
+          (!reference.list_version || c.list_version===reference.list_version));
+        const score=Number(candidate?.rating);
+        if(candidate && candidate.rating!=='' && candidate.rating!=null && Number.isFinite(score) && score>0 && score<=5){
+          condition.op='gte';
+          condition.value=Number((score+condition.value).toFixed(2));
+          delete condition.reference;
+        }
+      }
       if(result.intent!=='clarify' && result.target?.reference && !candidates.length){
         result.intent='clarify';
         result.ambiguity={type:'missing_reference',raw:text};

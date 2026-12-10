@@ -109,6 +109,24 @@ test('奶茶店使用独立类别映射为地图检索关键词',async()=>{
   assert.equal(search.places[0].name,'奶茶店');
 });
 
+test('评分门槛只返回可核实达标的店，参照 5 分时返回空结果',async()=>{
+  for(const [minimum,expected] of [[4.6,['4.6','4.8']],[5.1,[]]]){
+    const requests=[];
+    const search=await homeSearch({intent:'search',ready:true,target:{category:'restaurant'},scope:{type:'district',name:'朝阳区'},
+      constraints:[{field:'rating',op:'gte',value:minimum}]},{city:'',anchor:''},async url=>{
+      requests.push(new URL(url));
+      return new Response(JSON.stringify({status:'1',pois:[
+        {id:'1',name:'店1',business:{rating:'4.5'}},{id:'2',name:'店2',business:{rating:'4.6'}},
+        {id:'3',name:'店3',business:{rating:'4.8'}},{id:'4',name:'店4',business:{rating:''}}
+      ]}));
+    },'test');
+    assert.deepEqual(search.places.map(p=>p.rating),expected);
+    assert.equal(requests[0].searchParams.get('page_size'),'25');
+    assert.ok(!search.message.includes('尚未核验'));
+    if(!expected.length) assert.ok(search.message.includes('没有可确认符合条件'));
+  }
+});
+
 test('缺少附近位置与路线时返回明确状态，指定地标不依赖车机位置',async()=>{
   const nearby={intent:'search',ready:true,target:{category:'gas'},scope:{type:'nearby'}};
   const missing=await homeSearch(nearby,{city:'',anchor:''},async()=>{throw Error('不应请求高德')},'test');

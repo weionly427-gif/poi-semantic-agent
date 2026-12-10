@@ -85,6 +85,24 @@ test('未知候选不能编造 ID',async()=>{
     intent:'select',target:{reference:{ordinal:2,candidate_id:'fake'}},dialogue:{relation:'continue_task',rule_id:'T60'}
   })}),/候选引用无效/);
 });
+test('明确参照店时用其评分加 0.1，评分缺失时保留待核验条件',async()=>{
+  const reference={ordinal:2,candidate_id:'shop-2',list_version:'v1'};
+  for(const [rating,expected] of [['4.6',{field:'rating',op:'gte',value:4.7}],['',{field:'rating',op:'relative',value:0.1,reference}]]){
+    const frame=await parse('比第二家好一点的餐厅',{previous,candidates:[{...reference,rating}],key:'test',fetcher:async()=>wrap({
+      intent:'modify_search',target:{category:'restaurant'},constraints:[{field:'rating',op:'relative',value:0.1,reference}],
+      dialogue:{relation:'continue_task',rule_id:'T50'}
+    })});
+    assert.deepEqual(frame.constraints,[expected]);
+  }
+});
+test('未指明地点类别时保留 4.6 分条件并追问类别',async()=>{
+  const frame=await parse('找个好一点的地方',{key:'test',fetcher:async()=>wrap(result({
+    intent:'search',constraints:[{field:'rating',op:'gte',value:4.6}]
+  }))});
+  assert.equal(frame.intent,'clarify');
+  assert.deepEqual(frame.constraints,[{field:'rating',op:'gte',value:4.6}]);
+  assert.deepEqual(frame.missing,['target']);
+});
 test('候选引用缺少列表时反问',async()=>{
   const value=await parse('就第二家',{previous,key:'test',fetcher:async()=>wrap({
     intent:'select',target:{reference:{ordinal:2}},dialogue:{relation:'continue_task',rule_id:'T60'}

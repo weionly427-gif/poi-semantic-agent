@@ -18,6 +18,14 @@ function priceFilter(condition) {
     return cost !== null && priceTests[condition.op](cost, condition.value);
   };
 }
+function ratingFilter(condition) {
+  if (condition.field !== 'rating' || !Object.hasOwn(priceTests, condition.op) ||
+      !Number.isFinite(condition.value) || condition.value < 0 || condition.unit) return null;
+  return poi => {
+    const score = distanceValue(poi.business?.rating);
+    return score !== null && score <= 5 && priceTests[condition.op](score, condition.value);
+  };
+}
 export async function homeSearch(frame, home, fetcher = fetch, key = process.env.AMAP_WEB_KEY) {
   const empty = (message, status) => ({...(status ? {status} : {}), message, places: []});
   if (!frame.ready || !['search', 'modify_search','list'].includes(frame.intent)) return empty('');
@@ -48,7 +56,7 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
   let requiresMichelinEvidence = false;
   for (const condition of frame.constraints || []) {
     if (distanceLimits.includes(condition)) continue;
-    let filter = priceFilter(condition);
+    let filter = priceFilter(condition) || ratingFilter(condition);
     const alternatives = condition.any_of;
     if (alternatives?.length === 2 && alternatives.some(c => c.field === 'michelin' && c.op === 'eq' && c.value === true)) {
       const price = alternatives.find(c => c.field === 'price_per_person');
@@ -101,7 +109,8 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
       candidate_id:p.id, list_version:version, ordinal:i+1, name:p.name,
       address:[p.cityname,p.adname,p.address].filter(s=>typeof s==='string').join(''),
       category:typeof p.type==='string' ? p.type.split(';').pop() : '',
-      rating:typeof p.business?.rating==='string' ? p.business.rating : '',
+      rating:typeof p.business?.rating==='string' ? p.business.rating :
+        typeof p.business?.rating==='number' && Number.isFinite(p.business.rating) ? String(p.business.rating) : '',
       hours:p.business?.opentime_today,
       cost:p.business?.cost,
       phone:p.business?.tel,
@@ -112,6 +121,6 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
     const rangeLabel = radius >= 1000 ? radius / 1000 + ' 公里' : radius + ' 米';
     const area = center ? [city, center.name + '周边 ' + rangeLabel].filter(Boolean).join(' · ')
       : [city && city !== district ? city : '', district].filter(Boolean).join(' · ') || city;
-    return {places, message:area + (places.length ? ' · 高德综合排序' : (filters.length ? ' · 本次候选中没有可确认符合价格条件的地点' : ' · 未找到匹配地点')) + (requiresMichelinEvidence ? '；无米其林身份数据，仅按人均价格核验' : '') + (places.length && (remainingConstraints.length || frame.preferences?.length) ? '；附加条件尚未核验' : '')};
+    return {places, message:area + (places.length ? ' · 高德综合排序' : (filters.length ? ' · 本次候选中没有可确认符合条件的地点' : ' · 未找到匹配地点')) + (requiresMichelinEvidence ? '；无米其林身份数据，仅按人均价格核验' : '') + (places.length && (remainingConstraints.length || frame.preferences?.length) ? '；附加条件尚未核验' : '')};
   } catch { return empty('暂时无法连接高德，请稍后重试。'); }
 }

@@ -56,7 +56,7 @@ el('form').onsubmit=async e=>{
   e.preventDefault();
   const text=el('cmd').value.trim();if(!text)return;
   const home={city:el('city').value.trim(),anchor:el('anchor').value.trim()};
-  const candidates=places.map(({candidate_id,list_version,ordinal,name})=>({candidate_id,list_version,ordinal,name}));
+  const candidates=places.map(({candidate_id,list_version,ordinal,name,rating})=>({candidate_id,list_version,ordinal,name,rating}));
   const submit=el('form').querySelector('.primary');
   if(submit.disabled)return;
   submit.disabled=true;el('status').textContent='正在解析…';
