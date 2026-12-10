@@ -1,9 +1,9 @@
 {
   "version": "v1",
   "source": "data/source_kind.txt",
-  "total": 156,
-  "recommendable_count": 91,
-  "high_freq_count": 37,
+  "total": 157,
+  "recommendable_count": 92,
+  "high_freq_count": 38,
   "merged_count": 59,
   "prompt_kinds": [
     "airport",
@@ -40,6 +40,7 @@
     "scenic",
     "subway",
     "supermarket",
+    "tea_shop",
     "taxi_stand",
     "tourist_attraction",
     "train_station"
@@ -866,6 +867,23 @@
         "喝咖啡",
         "买杯咖啡",
         "咖啡管"
+      ]
+    },
+    {
+      "key": "tea_shop",
+      "label": "奶茶店/茶饮店",
+      "raw_key": null,
+      "raw_label": null,
+      "category": "dining",
+      "recommendable": true,
+      "high_freq": true,
+      "canonical": null,
+      "aliases": [
+        "奶茶店",
+        "奶茶",
+        "茶饮店",
+        "茶饮",
+        "买杯奶茶"
       ]
     },
     {

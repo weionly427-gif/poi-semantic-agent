@@ -98,6 +98,17 @@ test('行政区按区域文本搜索，不使用车机地标或虚构中心',asy
   assert.equal(noVehicle.places[0].name,'另一家酒店');
 });
 
+test('奶茶店使用独立类别映射为地图检索关键词',async()=>{
+  const requests=[];
+  const search=await homeSearch({intent:'search',ready:true,target:{category:'tea_shop'},scope:{type:'district',name:'朝阳区'}},
+    {city:'',anchor:''},async url=>{
+      requests.push(new URL(url));
+      return new Response(JSON.stringify({status:'1',pois:[{id:'tea-1',name:'奶茶店'}]}));
+    },'test');
+  assert.equal(requests[0].searchParams.get('keywords'),'奶茶店');
+  assert.equal(search.places[0].name,'奶茶店');
+});
+
 test('缺少附近位置与路线时返回明确状态，指定地标不依赖车机位置',async()=>{
   const nearby={intent:'search',ready:true,target:{category:'gas'},scope:{type:'nearby'}};
   const missing=await homeSearch(nearby,{city:'',anchor:''},async()=>{throw Error('不应请求高德')},'test');
