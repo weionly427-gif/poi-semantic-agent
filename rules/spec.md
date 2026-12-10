@@ -1,6 +1,6 @@
 # POI 文本搜索 · 语义理解子项补全 Spec
 
-> 版本：v0.4（评审稿） 日期：2026-11-10
+> 版本：v0.5（评审稿） 日期：2026-12-10
 > 约定：四组框架不变，仅组内补全子项。标「新增」的为本稿补入，其余为已确认的原有子项。
 
 ---
@@ -123,10 +123,10 @@ P0 / P1 / P2 只表示开发顺序。解析时允许同一句话命中多行。�
 
 | 输入 | 期望 JSON 片段 |
 |---|---|
-| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"area","area":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
+| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"landmark","name":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
 | 最多绕10分钟，最好5分钟以内 | `{"constraints":[{"field":"detour_time","op":"lte","value":10,"unit":"min"}],"preferences":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
 | 最多绕10分钟，不，最多5分钟 | `{"constraints":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
-| 找现在营业的咖啡店或便利店，两种都得开着 | `{"target":{"any_of":[{"category":"coffee_shop"},{"category":"convenience_store"}]},"constraints":[{"field":"open_now","value":true}]}` |
+| 找现在营业的咖啡店或便利店，两种都得开着 | `{"target":{"any_of":[{"category":"coffee_shop"},{"category":"convenience_store"}]},"constraints":[{"field":"open_now","op":"eq","value":true}]}` |
 | 又近又便宜最好，冲突时选近的 | `{"preferences":[{"field":"distance","direction":"lower"},{"field":"price","direction":"lower"}],"preference_order":["distance","price"]}` |
 | 人均至少100元，最多80元 | `{"constraints":[{"field":"price_per_person","op":"gte","value":100,"unit":"CNY","raw":"至少100元"},{"field":"price_per_person","op":"lte","value":80,"unit":"CNY","raw":"最多80元"}],"ambiguity":{"type":"conflict","field":"price_per_person"}}` |
 | 找个加油站，顺便买杯咖啡 | `{"ambiguity":{"type":"multiple_interpretations","alternatives":["同一加油站可买咖啡","加油站和咖啡店两个目标"]}}` |
@@ -147,7 +147,7 @@ P0 先覆盖能独立验收的文本搜索。下表的 JSON 是该行必须匹�
 | 数值归属、单位和上限 | 最多绕十分钟 | `{"constraints":[{"field":"detour_time","op":"lte","value":10,"unit":"min"}]}` |
 | 数值归属反例 | 最多等十分钟 | `{"constraints":[{"field":"wait_time","op":"lte","value":10,"unit":"min"}]}` |
 | 硬条件 | 必须有洗手间 | `{"constraints":[{"field":"restroom","op":"eq","value":true}]}` |
-| 软偏好 | 最好有洗手间 | `{"preferences":[{"field":"restroom","value":true}]}` |
+| 软偏好 | 最好有洗手间 | `{"preferences":[{"field":"restroom","op":"eq","value":true}]}` |
 | 模糊偏好 | 近一点 | `{"preferences":[{"field":"distance","direction":"lower"}]}` |
 | 取消 | 算了，不找了 | `{"intent":"cancel_search"}` |
 | 信息不足（首轮） | 帮我找一个 | `{"intent":"search","missing":["target"]}` |
@@ -160,7 +160,7 @@ P0 先覆盖能独立验收的文本搜索。下表的 JSON 是该行必须匹�
   "target": {"category": "charger"},
   "scope": {"type": "along_route"},
   "constraints": [{"field": "detour_time", "op": "lte", "value": 10, "unit": "min"}],
-  "preferences": [{"field": "restroom", "value": true}]
+  "preferences": [{"field": "restroom", "op": "eq", "value": true}]
 }
 ```
 
@@ -170,3 +170,117 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 
 先依据期望 JSON 编写正例、反例和边界例，再评测准确率、歧义率与耗时。会话状态由哪一层保存、何时向用户澄清、模型在端侧或云端运行，留待评测后决定。候选引用和澄清应答的用例应带上当时可见的列表或选项。
 
+## 评测字段约定
+
+本节补齐评测必须的字段约定，不改变前文四组框架。与前文冲突时以本节为准。
+
+### 1. 搜索范围类型拆分
+
+`scope.type` 取值固定为以下 5 种：
+
+| type | 含义 | 示例 | 附带字段 |
+|---|---|---|---|
+| `nearby` | 车辆当前位置附近 | 附近找个餐厅 | 无 |
+| `landmark` | 以某个地点为中心 | 静安寺高档餐厅 / 中山公园附近 | `name` |
+| `district` | 行政区或商圈范围 | 朝阳区找个酒店 | `name` |
+| `along_route` | 沿当前路线 | 顺路找个加油站 | 无 |
+| `destination` | 终点附近 | 终点附近找停车场 | 无 |
+
+- 用户说出具体地点时，用 `landmark` 或 `district`，不使用车辆位置。
+- 区分原则：能定位成一个点的用 `landmark`；本身是一块区域的用 `district`。
+- 前文“静安寺高档餐厅”示例中的 `{"type":"area","area":"静安寺"}` 改为 `{"type":"landmark","name":"静安寺"}`。
+
+### 2. 距离统一写法
+
+- 距离写入 `constraints`（硬上限）或 `preferences`（偏好），字段名固定为 `distance`。
+- 单位统一为米：`{"field":"distance","op":"lte","value":1000,"unit":"m"}`。
+- “一公里内”“1km以内”“一千米”都输出 `1000`。
+- “近一点”“不要太远”不编数值，只输出 `{"field":"distance","direction":"lower"}`。
+- 一期只输出语义；换算成地图 API 的搜索半径属于二阶段。
+
+### 3. 位置缺失的分工
+
+- 一期不读取车辆定位。“附近”只输出 `scope.type = nearby`，不因缺少定位而反问。
+- 二阶段执行时，`nearby` 需要车辆位置；没有位置时返回状态 `location_unavailable`，提示用户提供地点，不能猜测城市或地点。
+- `landmark` / `district` 不依赖车辆位置，缺少定位时也应正常执行。
+- “未指定城市时默认本城市”中的“本城市”来自二阶段的车辆位置或测试配置；两者都缺失时，按 `location_unavailable` 处理。
+
+### 4. 类别枚举
+
+- `target.category` 只能从下表取值；表外类别输出 `"category":"other"`，并把原话写入 `"raw"`。
+- 品牌和名称写入 `target.brand`，不写入类别。例如“找星巴克”输出 `{"brand":"星巴克"}`，可同时带 `category: coffee_shop`。
+
+| category | 中文 | category | 中文 |
+|---|---|---|---|
+| gas_station | 加油站 | restaurant | 餐厅 / 美食 |
+| charger | 充电站 | coffee_shop | 咖啡店 |
+| battery_swap | 换电站 | tea_shop | 奶茶 / 茶饮 |
+| parking | 停车场 | fast_food | 快餐 |
+| car_wash | 洗车 | convenience_store | 便利店 |
+| car_repair | 汽车维修 | supermarket | 超市 |
+| restroom | 公共厕所 | mall | 商场 |
+| hotel | 酒店 | pharmacy | 药店 |
+| hospital | 医院 | bank | 银行 / ATM |
+| scenic_spot | 景点 | （待补） | |
+
+- 口语类别（“吃饭的地方”“买点东西”）映射到上表中最接近的宽泛类别，如 `restaurant`、`mall`。
+
+### 5. 固定业务词定义
+
+以下词语使用固定定义，不由模型自行推测，也不反问：
+
+| 用户说法 | 固定输出 |
+|---|---|
+| 高档餐厅 | `restaurant` + `any_of`：米其林 OR 人均 ≥200 元（见前文） |
+| 网红餐厅 / 网红店 | `restaurant`（或对应类别）+ `any_of`：评分 ≥4.7 OR 评价数 ≥1000 条 |
+
+网红餐厅的期望 JSON：
+
+```json
+{
+  "target": {"category": "restaurant"},
+  "constraints": [{"any_of": [
+    {"field": "rating", "op": "gte", "value": 4.7},
+    {"field": "review_count", "op": "gte", "value": 1000}
+  ]}]
+}
+```
+
+- 评分满分为 5.0，因此“4.7～5.0”等同于 `rating gte 4.7`，不另写上限。
+- “大于 1000 条”是否包含 1000 条，需要定。本稿暂按包含处理（`gte`）。
+- 未列入本表的评价词（如“好一点的”）仍按“含义不清”处理。
+
+### 5.1 地图数据无法核实的偏好
+
+“好停车”“人少”“安静”“不用排队”等不做固定定义。
+
+- 一期照常识别为偏好，保留原话：
+
+  ```json
+  {"field":"other","direction":"higher","raw":"好停车"}
+  ```
+
+- 二阶段不据此过滤或排序，结果中告诉用户“该条件暂时无法核实”。
+- 不能因为数据缺失就丢掉用户说的条件，也不能把它改写成评分或距离。
+
+### 6. 条件格式统一
+
+- `constraints` 和 `preferences` 中的每一项都必须带 `field`。
+- 比较类条件带 `op`（`eq` / `lte` / `gte` / `between`）；布尔条件同样写 `op: "eq"`。例如 `{"field":"restroom","op":"eq","value":true}`、`{"field":"open_now","op":"eq","value":true}`。
+- 方向类偏好使用 `direction`（`lower` / `higher`），不带 `op`。
+- 前文 P0 示例中省略 `op` 的写法，按 `op: "eq"` 理解。
+
+### 7. 导航与操作类意图的范围
+
+本项目一期只执行地点搜索和结果展示，不规划路线。
+
+| 意图 | 一期语义 | 执行层 |
+|---|---|---|
+| search / cancel_search / clarify | 识别 | 执行 |
+| select / show_all / next_page / detail | 识别 | 执行 |
+| navigate（导航去第一个、导航回家） | 识别动作和目标 | 返回 `unsupported`，提示可以帮忙查地点 |
+| cancel_navigation（结束导航） | 识别 | 返回 `unsupported` |
+| call / favorite / add_waypoint | 识别 | 返回 `unsupported` |
+| out_of_scope（播放音乐、太热了） | 输出域外意图，保留原文 | 不执行 |
+
+- 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时返回 `route_unavailable`。
