@@ -264,9 +264,9 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 |---|---|---|
 | search / cancel_search / clarify | 识别 | 执行 |
 | select / list / next_batch / details | 识别 | 展示或查询已有结果；具体能力以当前页面实现为准 |
-| navigate（导航去第一个、导航回家） | 识别动作和目标 | 返回 `unsupported`，提示可以帮忙查地点 |
-| cancel_navigation（结束导航） | 识别 | 返回 `unsupported` |
-| call / favorite / add_waypoint | 识别 | 返回 `unsupported` |
+| navigate（导航去第一个、导航回家） | 识别动作和目标 | 当前不执行导航；统一返回 `unsupported` 待代码适配 |
+| cancel_navigation（结束导航） | 识别 | 当前不执行；统一返回 `unsupported` 待代码适配 |
+| call / favorite / add_waypoint | 识别 | 当前不执行；统一返回 `unsupported` 待代码适配 |
 | out_of_domain（播放音乐、太热了） | 输出域外意图，保留原文 | 不执行 |
 
 - 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时应提示不可执行。统一状态名 `route_unavailable` 待代码适配。
