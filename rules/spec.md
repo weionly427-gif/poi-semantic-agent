@@ -123,7 +123,7 @@ P0 / P1 / P2 只表示开发顺序。解析时允许同一句话命中多行。�
 
 | 输入 | 期望 JSON 片段 |
 |---|---|
-| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"landmark","name":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
+| 静安寺高档餐厅 | `{"intent":"search","target":{"category":"restaurant"},"scope":{"type":"area","area":"静安寺"},"constraints":[{"any_of":[{"field":"michelin","op":"eq","value":true},{"field":"price_per_person","op":"gte","value":200,"unit":"CNY"}]}]}`；独立首轮，不反问评分或人气 |
 | 最多绕10分钟，最好5分钟以内 | `{"constraints":[{"field":"detour_time","op":"lte","value":10,"unit":"min"}],"preferences":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
 | 最多绕10分钟，不，最多5分钟 | `{"constraints":[{"field":"detour_time","op":"lte","value":5,"unit":"min"}]}` |
 | 找现在营业的咖啡店或便利店，两种都得开着 | `{"target":{"any_of":[{"category":"coffee_shop"},{"category":"convenience_store"}]},"constraints":[{"field":"open_now","op":"eq","value":true}]}` |
@@ -172,23 +172,22 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 
 ## 评测字段约定
 
-本节补齐评测必须的字段约定，不改变前文四组框架。与前文冲突时以本节为准。
+本节补齐评测必须的字段约定，不改变前文四组框架。**当前运行约定**以本节为准；明确标为“待代码适配”的内容仅供后续设计，当前模型不应输出这些新字段或枚举值。
 
 ### 1. 搜索范围类型拆分
 
-`scope.type` 取值固定为以下 5 种：
+`landmark` 与 `district` 的拆分**待代码适配后启用**。当前运行和评测继续使用已有的 `area` 类型和 `area` 字段：
 
-| type | 含义 | 示例 | 附带字段 |
+| 当前 type | 含义 | 示例 | 附带字段 |
 |---|---|---|---|
 | `nearby` | 车辆当前位置附近 | 附近找个餐厅 | 无 |
-| `landmark` | 以某个地点为中心 | 静安寺高档餐厅 / 中山公园附近 | `name` |
-| `district` | 行政区或商圈范围 | 朝阳区找个酒店 | `name` |
+| `area` | 用户指定的地标、行政区或商圈 | 静安寺高档餐厅 / 朝阳区找个酒店 | `area` |
 | `along_route` | 沿当前路线 | 顺路找个加油站 | 无 |
 | `destination` | 终点附近 | 终点附近找停车场 | 无 |
+| `route_event` | 路线上的指定事件附近 | 下高速前找个加油站 | `event`、`relation` |
 
-- 用户说出具体地点时，用 `landmark` 或 `district`，不使用车辆位置。
-- 区分原则：能定位成一个点的用 `landmark`；本身是一块区域的用 `district`。
-- 前文“静安寺高档餐厅”示例中的 `{"type":"area","area":"静安寺"}` 改为 `{"type":"landmark","name":"静安寺"}`。
+- 用户说出具体地点时，当前统一输出 `{"type":"area","area":"地点名"}`，不把车辆位置当成用户指定的地点。例如“静安寺高档餐厅”仍使用 `{"type":"area","area":"静安寺"}`。
+- 待代码适配后，再将能定位成点的地点拆为 `{"type":"landmark","name":"地点名"}`，将行政区或商圈拆为 `{"type":"district","name":"区域名"}`。这两种格式目前不能用于线上输出或回归验收。
 
 ### 2. 距离统一写法
 
@@ -201,29 +200,16 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 ### 3. 位置缺失的分工
 
 - 一期不读取车辆定位。“附近”只输出 `scope.type = nearby`，不因缺少定位而反问。
-- 二阶段执行时，`nearby` 需要车辆位置；没有位置时返回状态 `location_unavailable`，提示用户提供地点，不能猜测城市或地点。
-- `landmark` / `district` 不依赖车辆位置，缺少定位时也应正常执行。
-- “未指定城市时默认本城市”中的“本城市”来自二阶段的车辆位置或测试配置；两者都缺失时，按 `location_unavailable` 处理。
+- 二阶段执行时，`nearby` 需要车辆位置或测试配置中的位置；没有位置时应提示用户提供地点，不能猜测城市或地点。统一状态名 `location_unavailable` 待代码适配后启用。
+- 当前 `area` 表示用户指定地点，不依赖车辆位置；演示检索仍需测试城市。未来的 `landmark` / `district` 也不应依赖车辆位置。
+- “未指定城市时默认本城市”中的“本城市”来自二阶段的车辆位置或测试配置；两者都缺失时，应提示补充位置。正式返回 `location_unavailable` 待代码适配。
 
 ### 4. 类别枚举
 
-- `target.category` 只能从下表取值；表外类别输出 `"category":"other"`，并把原话写入 `"raw"`。
-- 品牌和名称写入 `target.brand`，不写入类别。例如“找星巴克”输出 `{"brand":"星巴克"}`，可同时带 `category: coffee_shop`。
-
-| category | 中文 | category | 中文 |
-|---|---|---|---|
-| gas_station | 加油站 | restaurant | 餐厅 / 美食 |
-| charger | 充电站 | coffee_shop | 咖啡店 |
-| battery_swap | 换电站 | tea_shop | 奶茶 / 茶饮 |
-| parking | 停车场 | fast_food | 快餐 |
-| car_wash | 洗车 | convenience_store | 便利店 |
-| car_repair | 汽车维修 | supermarket | 超市 |
-| restroom | 公共厕所 | mall | 商场 |
-| hotel | 酒店 | pharmacy | 药店 |
-| hospital | 医院 | bank | 银行 / ATM |
-| scenic_spot | 景点 | （待补） | |
-
-- 口语类别（“吃饭的地方”“买点东西”）映射到上表中最接近的宽泛类别，如 `restaurant`、`mall`。
+- `target.category` 优先使用 `rules/kinds.json` 的 `prompt_kinds` 中的 key；现有检索代码用同一文件的 `items` 查找中文标签。例如加油站为 `gas`，公共厕所为 `public_restroom`，景点为 `scenic`，汽车维修为 `repair_service`。
+- 表外类别可输出 `"category":"other"` 并把原话写入 `"raw"`，交后续层处理；当前检索层并不保证能执行这类搜索。
+- 品牌写入 `target.brand`，具体店名可写入 `target.name`，不写入类别。例如“找星巴克”输出 `{"brand":"星巴克"}`，可同时带 `category: coffee_shop`。
+- 口语类别（“吃饭的地方”“买点东西”）映射到现有字典中最接近的宽泛类别，如 `restaurant`、`mall`。
 
 ### 5. 固定业务词定义
 
@@ -266,7 +252,7 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 ### 6. 条件格式统一
 
 - `constraints` 和 `preferences` 中的每一项都必须带 `field`。
-- 比较类条件带 `op`（`eq` / `lte` / `gte` / `between`）；布尔条件同样写 `op: "eq"`。例如 `{"field":"restroom","op":"eq","value":true}`、`{"field":"open_now","op":"eq","value":true}`。
+- 比较类条件带 `op`；等于、上下限和区间分别使用现有的 `eq`、`lte` / `gte`、`range`（二元素数组），不用 `between`。布尔条件同样写 `op: "eq"`。例如 `{"field":"restroom","op":"eq","value":true}`、`{"field":"open_now","op":"eq","value":true}`。
 - 方向类偏好使用 `direction`（`lower` / `higher`），不带 `op`。
 - 前文 P0 示例中省略 `op` 的写法，按 `op: "eq"` 理解。
 
@@ -277,10 +263,10 @@ P1 覆盖多轮修改、澄清应答、候选引用与选择、列表操作、�
 | 意图 | 一期语义 | 执行层 |
 |---|---|---|
 | search / cancel_search / clarify | 识别 | 执行 |
-| select / show_all / next_page / detail | 识别 | 执行 |
+| select / list / next_batch / details | 识别 | 展示或查询已有结果；具体能力以当前页面实现为准 |
 | navigate（导航去第一个、导航回家） | 识别动作和目标 | 返回 `unsupported`，提示可以帮忙查地点 |
 | cancel_navigation（结束导航） | 识别 | 返回 `unsupported` |
 | call / favorite / add_waypoint | 识别 | 返回 `unsupported` |
-| out_of_scope（播放音乐、太热了） | 输出域外意图，保留原文 | 不执行 |
+| out_of_domain（播放音乐、太热了） | 输出域外意图，保留原文 | 不执行 |
 
-- 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时返回 `route_unavailable`。
+- 沿途、终点附近的 `scope` 一期照常识别；二阶段没有路线时应提示不可执行。统一状态名 `route_unavailable` 待代码适配。
