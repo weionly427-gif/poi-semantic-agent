@@ -193,17 +193,18 @@ export async function parse(text, { previous = null, candidates = [], choices = 
   if (!key) throw Error('请配置硅基流动 SILICONFLOW_API_KEY');
   const messages = [{ role: 'system', content: system + '\n' + contextRules }, { role: 'user', content: JSON.stringify(messagesInput) }];
 
+  const model = process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash';
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetcher('https://api.siliconflow.cn/v1/chat/completions', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type: application/json' },
       signal: AbortSignal.timeout(30000),
-      body: JSON.stringify({ model: process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash', messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
+      body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = (await res.json())?.error?.message || ''; } catch {}
-      throw Error('硅基流动请求失败 HTTP ' + res.status + (detail ? '：' + detail : ''));
+      try { const b = await res.json(); detail = b?.error?.message || b?.message || b?.data || ''; } catch {}
+      throw Error('硅基流动请求失败 HTTP ' + res.status + ' [model=' + model + ']' + (detail ? '：' + detail : ''));
     }
     const answer = (await res.json()).choices?.[0]?.message?.content;
     try {
