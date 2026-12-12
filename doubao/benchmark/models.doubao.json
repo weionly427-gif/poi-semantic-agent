@@ -1,0 +1,7 @@
+[
+  {"batch":"第一组","name":"Qwen 3.5 9B","id":"Qwen/Qwen3.5-9B","parameters":"9B"},
+  {"batch":"第一组","name":"GLM 5.3 Flash","id":"zai-org/GLM-5.3-Flash","parameters":"320B 总参数 / 18B 激活"},
+  {"batch":"第一组","name":"DeepSeek V4.1 Flash","id":"deepseek-ai/DeepSeek-V4.1-Flash","parameters":"552B 总参数"},
+  {"batch":"第一组","name":"Qwen 3.5 35B-A3B","id":"Qwen/Qwen3.5-35B-A3B","parameters":"35B 总参数 / 3B 激活"},
+  {"batch":"第二组","name":"Qwen 3 14B","id":"Qwen/Qwen3-14B","parameters":"约 14.8B"}
+]

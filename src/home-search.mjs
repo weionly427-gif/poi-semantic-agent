@@ -23,12 +23,14 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
   if (!frame.ready || !['search', 'modify_search','list'].includes(frame.intent)) return empty('');
   if (['along_route','route_event','destination'].includes(frame.scope?.type)) return empty('首页处于非导航态，请指定附近的地点。');
   if (!key) return empty('尚未配置高德 Web 服务密钥 AMAP_WEB_KEY。');
-  const city = frame.scope?.city || home.city.trim();
+  const scope = frame.scope;
+  const city = scope?.type === 'city' ? scope.name : scope?.city || home.city.trim();
   if (!city) return empty('请填写测试城市，再提交指令。');
   const target = frame.target || {};
   const keywords = [target.brand, target.name, labels.get(target.category)].filter(Boolean).join(' ') || target.raw;
   if (!keywords || target.any_of) return empty('请指定一种地点再搜索。');
-  const anchor = frame.scope?.area || (frame.scope?.city && frame.scope.city !== home.city.trim() ? '' : home.anchor.trim());
+  const explicitAnchor = ['landmark', 'district'].includes(scope?.type) ? scope.name : '';
+  const anchor = explicitAnchor || (scope?.type === 'city' || city !== home.city.trim() ? '' : home.anchor.trim());
   if (!anchor && frame.scope?.type === 'nearby') return empty('请在首页填写当前位置附近的地标，再提交指令。');
   const distanceLimits = (frame.constraints || []).filter(c => c.field === 'distance' && ['lte','lt'].includes(c.op));
   if (distanceLimits.some(c => typeof c.value !== 'number' || !Number.isFinite(c.value) || c.value <= 0 || !['m','km'].includes(c.unit))) return empty('距离上限需要使用有效的米或公里数值。');
@@ -104,6 +106,7 @@ export async function homeSearch(frame, home, fetcher = fetch, key = process.env
     }));
     const rangeLabel = radius >= 1000 ? radius / 1000 + ' 公里' : radius + ' 米';
     const area = center ? city + ' · ' + center.name + '周边 ' + rangeLabel : city;
-    return {places, message:area + (places.length ? ' · 高德综合排序' : (filters.length ? ' · 本次候选中没有可确认符合价格条件的地点' : ' · 未找到匹配地点')) + (requiresMichelinEvidence ? '；无米其林身份数据，仅按人均价格核验' : '') + (places.length && (remainingConstraints.length || frame.preferences?.length) ? '；附加条件尚未核验' : '')};
+    return {places, message:area + (places.length ? ' · 高德综合排序' : (filters.length ? ' · 本次候选中没有可确认符合价格条件的地点' : ' · 未找到匹配地点')) + (scope?.type === 'district' ? '；商圈/区县按中心周边查询，未核验行政边界' : '') + (requiresMichelinEvidence ? '；无米其林身份数据，仅按人均价格核验' : '') + (places.length && (remainingConstraints.length || frame.preferences?.length) ? '；附加条件尚未核验' : '')};
   } catch { return empty('暂时无法连接高德，请稍后重试。'); }
 }
+

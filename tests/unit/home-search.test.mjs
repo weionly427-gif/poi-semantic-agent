@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homeSearch} from '../../src/home-search.mjs';
 
-const frame = constraints => ({intent:'search',ready:true,target:{category:'coffee_shop'},scope:{type:'area',area:'静安寺'},result_count:{type:'exact',value:10},constraints});
+const frame = constraints => ({intent:'search',ready:true,target:{category:'coffee_shop'},scope:{type:'landmark',name:'静安寺'},result_count:{type:'exact',value:10},constraints});
 async function run(constraints, area='静安寺') {
   const requests=[];
   const value=frame(constraints);
-  value.scope.area=area;
+  if(area)value.scope.name=area;else delete value.scope;
   const search=await homeSearch(value,{city:'上海',anchor:''},async url=>{
     requests.push(new URL(url));
     const pois=url.pathname.endsWith('/text') ? [{name:area,location:area==='静安寺'?'121.445,31.223':'121.437,31.194'}] : [0,100,200,300,439,500,501,null,'',-1,'bad'].map((distance,i)=>({id:String(i),name:'店'+i,distance}));
@@ -50,3 +50,36 @@ test('无中心、无效单位和超出接口范围时不忽略用户距离',asy
     assert.ok(search.message);
   }
 });
+
+test('显式城市覆盖首页城市，纯城市搜索不沿用首页地标',async()=>{
+  const requests=[];
+  const value={intent:'search',ready:true,target:{category:'museum'},scope:{type:'city',name:'西安'}};
+  await homeSearch(value,{city:'上海',anchor:'中山公园'},async url=>{
+    requests.push(new URL(url));return new Response(JSON.stringify({status:'1',pois:[]}));
+  },'test');
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].pathname,'/v5/place/text');
+  assert.equal(requests[0].searchParams.get('region'),'西安');
+  assert.equal(requests[0].searchParams.get('keywords'),'博物馆');
+});
+
+test('商圈使用新版 name，并标明未核验区域边界',async()=>{
+  const requests=[];
+  const value={intent:'search',ready:true,target:{category:'restaurant'},scope:{type:'district',name:'三里屯商圈',city:'北京'}};
+  const result=await homeSearch(value,{city:'上海',anchor:'中山公园'},async url=>{
+    requests.push(new URL(url));return new Response(JSON.stringify({status:'1',pois:url.pathname.endsWith('/text')?[{name:'三里屯',location:'116.45,39.93'}]:[{id:'a',name:'餐厅',distance:200}]}));
+  },'test');
+  assert.equal(requests[0].searchParams.get('keywords'),'三里屯商圈');
+  assert.equal(requests[0].searchParams.get('region'),'北京');
+  assert.ok(result.message.includes('未核验行政边界'));
+});
+
+test('保留价格过滤，其他硬条件不会被宣称已核验',async()=>{
+  const value={intent:'search',ready:true,target:{category:'restaurant'},constraints:[{field:'price_per_person',op:'lte',value:100,unit:'CNY'},{field:'other',raw:'必须有洗手间'}]};
+  const result=await homeSearch(value,{city:'上海',anchor:''},async()=>new Response(JSON.stringify({status:'1',pois:[
+    {id:'a',name:'便宜餐厅',business:{cost:'80'}}, {id:'b',name:'贵餐厅',business:{cost:'101'}}, {id:'c',name:'未知价格'}
+  ]})),'test');
+  assert.deepEqual(result.places.map(p=>p.name),['便宜餐厅']);
+  assert.ok(result.message.includes('附加条件尚未核验'));
+});
+

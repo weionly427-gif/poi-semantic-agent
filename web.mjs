@@ -8,12 +8,22 @@ const cloud = onRender || Boolean(process.env.PORT);
 const port = Number(process.env.PORT || (onRender ? 10000 : 8789));
 const address = cloud ? '0.0.0.0' : '127.0.0.1';
 const host='127.0.0.1:'+port;
-http.createServer(async(req,res)=>{
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean));
+export const server = http.createServer(async(req,res)=>{
+  const origin = req.headers.origin;
+  const originAllowed = !origin || ['http://'+req.headers.host,'https://'+req.headers.host].includes(origin) || allowedOrigins.has(origin);
+  if(origin && originAllowed){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
   function reply(status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
   if(!cloud && req.headers.host!==host)return reply(403,{error:'仅允许本机访问'});
   if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(page)}
+  if(req.method==='GET'&&req.url==='/config.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end('window.POI_API_BASE = "";');}
+  if(req.method==='GET'&&req.url==='/health')return reply(200,{ok:true});
+  if(req.method==='OPTIONS'&&['/parse','/search'].includes(req.url)){
+    if(!originAllowed)return reply(403,{error:'请求来源无效'});
+    res.writeHead(204,{'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'});return res.end();
+  }
   if(req.method!=='POST'||!['/parse','/search'].includes(req.url))return reply(404,{error:'地址无效'});
-  if((req.headers.origin && !['http://'+req.headers.host,'https://'+req.headers.host].includes(req.headers.origin))||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return reply(403,{error:'请求来源或格式无效'});
+  if(!originAllowed||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return reply(403,{error:'请求来源或格式无效'});
   let data;
   try {
     let size=0;
@@ -25,9 +35,9 @@ http.createServer(async(req,res)=>{
     }
     data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }catch{return reply(400,{error:'请求正文不是有效的 UTF-8 JSON'})}
-  if(!data || typeof data!=='object')return reply(400,{error:'请求正文需要 JSON 对象'});
+  if(!data || typeof data!=='object'||Array.isArray(data))return reply(400,{error:'请求正文需要 JSON 对象'});
   const home=data.home;
-  if(home!=null && (typeof home.city!=='string'||typeof home.anchor!=='string'||home.city.length>80||home.anchor.length>120||
+  if(home!=null && (typeof home!=='object'||typeof home.city!=='string'||typeof home.anchor!=='string'||home.city.length>80||home.anchor.length>120||
     (home.candidates!=null && (!Array.isArray(home.candidates)||home.candidates.length>10))))
     return reply(400,{error:'home 需要 city 和 anchor 字符串'});
   if(req.url==='/search'){
@@ -41,3 +51,4 @@ http.createServer(async(req,res)=>{
     if(!data.home || data.parseOnly===true)return reply(200,frame);
     reply(200,{frame,search:await homeSearch(frame,data.home)})}catch(e){reply(502,{error:e.message==='fetch failed'?'无法连接硅基流动，请检查网络':e.message})}
 }).listen(port,address,()=>console.log('Web service listening on '+address+':'+port));
+

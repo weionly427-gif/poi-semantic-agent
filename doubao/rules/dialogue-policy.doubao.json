@@ -1,0 +1,140 @@
+{
+  "version": "0.6-mvp",
+  "scope": "单轮 POI 推荐：每轮独立解析，不继承上一轮的目标、范围、条件与偏好，不做澄清回填。对话关系与反问规则以本文件为准。",
+  "priority_order": "数字越小越先判断；MVP 每轮均为独立任务，relation 仅使用 new_task。",
+  "task_rules": [
+    {
+      "id": "T40",
+      "priority": 40,
+      "name": "独立单轮任务",
+      "relation": "new_task",
+      "instruction": "每轮请求独立解析，不携带、不继承上一轮的目标、范围、条件、偏好与候选。本规则为 MVP 默认任务关系。"
+    }
+  ],
+  "clarification_rules": [
+    {
+      "id": "Q10",
+      "priority": 10,
+      "name": "硬条件冲突",
+      "instruction": "同一目标的硬条件无法同时成立时，保留两项冲突条件与原话，标记 conflict 并反问用户保留哪个。",
+      "question": "人均预算是100元以上，还是80元以内？"
+    },
+    {
+      "id": "Q20",
+      "priority": 20,
+      "name": "缺少必要目标",
+      "instruction": "从本轮无法得到搜索目标（类别、品牌或店名）时反问；价格、数量、地点等偏好不齐全不算目标缺失。",
+      "question": "你想找什么地方？",
+      "standalone_inputs": [
+        "帮我找一个",
+        "帮我找个",
+        "找一个",
+        "找个"
+      ]
+    },
+    {
+      "id": "Q60",
+      "priority": 60,
+      "name": "默认城市与地标（静默规则）",
+      "instruction": "默认城市和位置由检索层提供。模型不推测城市名、不反问城市，不输出 city_ref/current_city；未明确地点或附近词时省略 scope，单独距离条件也不生成 nearby；nearby 只能带 type。"
+    },
+    {
+      "id": "Q70",
+      "priority": 70,
+      "name": "可执行偏好（静默规则）",
+      "instruction": "近一点、便宜点、高一点保留为方向偏好，不强制询问、不编阈值；数量表达在 MVP 中忽略，不输出数量字段；普通推荐请求不需要指定排序依据。"
+    }
+  ],
+  "clarification_protocol": {
+    "max_questions_per_turn": 1,
+    "instruction": "只问最阻碍执行的一项；输出 intent=clarify、follow_up 一句具体问题，保留本轮已理解的目标、范围、条件与偏好。MVP 不回填上一轮任务。"
+  },
+  "examples": [
+    {
+      "text": "帮我找一个",
+      "rule": "Q20",
+      "output": {
+        "intent": "clarify",
+        "missing": [
+          "target"
+        ],
+        "ambiguity": {
+          "type": "missing_target",
+          "field": "target"
+        },
+        "follow_up": "你想找什么地方？",
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      }
+    },
+    {
+      "text": "人均至少100元、最多80元的餐厅",
+      "rule": "Q10",
+      "output": {
+        "intent": "clarify",
+        "constraints": [
+          {
+            "field": "price_per_person",
+            "op": "gte",
+            "value": 100,
+            "raw": "至少100元",
+            "unit": "CNY"
+          },
+          {
+            "field": "price_per_person",
+            "op": "lte",
+            "value": 80,
+            "raw": "最多80元",
+            "unit": "CNY"
+          }
+        ],
+        "ambiguity": {
+          "type": "conflict",
+          "field": "price_per_person"
+        },
+        "follow_up": "人均预算是100元以上，还是80元以内？",
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "target": {
+          "category": "restaurant"
+        }
+      }
+    },
+    {
+      "text": "找个近一点的餐厅",
+      "rule": "Q70",
+      "expect": "不反问，输出距离软偏好，不编半径数值",
+      "output": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "preferences": [
+          {
+            "field": "distance",
+            "direction": "lower"
+          }
+        ],
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      }
+    }
+  ],
+  "removed_in_mvp": [
+    "T10 显式重置：会话状态管理，二期再加",
+    "T20 明确取消：取消搜索/导航，二期再加",
+    "T30 换地点新任务：多轮上下文判断，二期再加",
+    "T50 澄清应答回填：依赖对话状态层保存待补全任务，二期再加",
+    "T60 补充修改或引用：条件继承与追加，二期再加",
+    "T70 任务关系不明：多轮歧义反问，二期再加",
+    "Q30 候选引用不可用：候选选择已移出 MVP",
+    "Q40 任务关系不明：多轮歧义，二期再加",
+    "Q50 排序依据不明：排序反问不在 MVP 范围"
+  ]
+}

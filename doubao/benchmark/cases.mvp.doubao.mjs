@@ -1,0 +1,127 @@
+// MVP v0.6 副本：单轮 POI 推荐。原 cases.mjs（100 题）保留为评测证据，不在此改动。
+// 范围：search / clarify；scope nearby / landmark / district / city；无多轮继承、候选绑定、路线、域外、多目的地。
+export const contexts = {};
+
+const row = (text, expect, extra = {}) => ({
+  text,
+  forbidScope: !('scope' in expect),
+  forbidPreferences: !('preferences' in expect),
+  expect: { dialogue: { relation: 'new_task', rule_id: 'T40' }, ready: expect.intent !== 'clarify', intent: 'search', ...expect },
+  ...extra
+});
+
+const groups = [
+  ['意图、类别与范围', [
+    row('附近找个加油站', { target: { category: 'gas' }, scope: { type: 'nearby' } }),
+    row('中山公园附近找个加油站', { target: { category: 'gas' }, scope: { type: 'landmark', name: '中山公园' } }),
+    row('朝阳区找家酒店', { target: { category: 'hotel' }, scope: { type: 'district', name: '朝阳区' } }),
+    row('附近找个餐厅', { target: { category: 'restaurant' }, scope: { type: 'nearby' } }),
+    row('静安寺附近找奶茶店', { target: { category: 'tea_shop' }, scope: { type: 'landmark', name: '静安寺' } }),
+    row('三里屯商圈找茶饮店', { target: { category: 'tea_shop' }, scope: { type: 'district', name: '三里屯商圈' } }),
+    row('找星巴克', { target: { category: 'coffee_shop', brand: '星巴克' } }),
+    row('找一家咖啡店', { target: { category: 'coffee_shop' } }),
+    row('找一家奶茶店', { target: { category: 'tea_shop' } }),
+    row('附近有公共厕所吗', { target: { category: 'public_restroom' }, scope: { type: 'nearby' } }),
+    row('天安门附近找药店', { target: { category: 'pharmacy' }, scope: { type: 'landmark', name: '天安门' } }),
+    row('海淀区找医院', { target: { category: 'hospital' }, scope: { type: 'district', name: '海淀区' } }),
+    row('附近找汽车维修店', { target: { category: 'repair_service' }, scope: { type: 'nearby' } }),
+    row('西湖附近找景点', { target: { category: 'scenic' }, scope: { type: 'landmark', name: '西湖' } }),
+    row('徐家汇商圈找商场', { target: { category: 'mall' }, scope: { type: 'district', name: '徐家汇商圈' } }),
+    row('找个吃饭的地方', { target: { category: 'restaurant' } }),
+    row('附近找超市', { target: { category: 'supermarket' }, scope: { type: 'nearby' } }),
+    row('中山公园附近找银行', { target: { category: 'bank' }, scope: { type: 'landmark', name: '中山公园' } }),
+    row('中山公园附近的加油站', { target: { category: 'gas' }, scope: { type: 'landmark', name: '中山公园' } }),
+    row('附近找个机场', { target: { category: 'airport' }, scope: { type: 'nearby' } }),
+    row('附近有游乐园吗', { target: { category: 'amusement_park' }, scope: { type: 'nearby' } }),
+    row('附近找个动物园', { target: { category: 'animal_park' }, scope: { type: 'nearby' } }),
+    row('附近找个 ATM 取钱', { target: { category: 'atm' }, scope: { type: 'nearby' } }),
+    row('附近找家酒吧', { target: { category: 'bar_or_pub' }, scope: { type: 'nearby' } }),
+    row('附近的公交车站', { target: { category: 'bus_station' }, scope: { type: 'nearby' } }),
+    row('附近的汽车 4S 店', { target: { category: 'car_4s' }, scope: { type: 'nearby' } }),
+    row('附近找家电影院', { target: { category: 'cinema' }, scope: { type: 'nearby' } }),
+    row('附近找个诊所', { target: { category: 'clinic' }, scope: { type: 'nearby' } }),
+    row('附近找家 KTV', { target: { category: 'ktv' }, scope: { type: 'nearby' } }),
+    row('附近找个博物馆', { target: { category: 'museum' }, scope: { type: 'nearby' } }),
+    row('附近有公园吗', { target: { category: 'park_recreation_area' }, scope: { type: 'nearby' } }),
+    row('附近的派出所', { target: { category: 'police_station' }, scope: { type: 'nearby' } }),
+    row('高速路上的休息区', { target: { category: 'rest_area' } }, { forbidScope: true }),
+    row('附近的地铁站', { target: { category: 'subway' }, scope: { type: 'nearby' } }),
+    row('附近的打车点', { target: { category: 'taxi_stand' }, scope: { type: 'nearby' } }),
+    row('附近的火车站', { target: { category: 'train_station' }, scope: { type: 'nearby' } }),
+    row('附近找家杂货店', { target: { category: 'convenience_store' }, scope: { type: 'nearby' } }),
+    row('找家民宿住一晚', { target: { category: 'hotel' } }, { forbidScope: true }),
+    row('附近找个地下车库', { target: { category: 'parking' }, scope: { type: 'nearby' } }),
+    row('找附近的名胜古迹', { target: { category: 'scenic' }, scope: { type: 'nearby' } }),
+    row('成都找家咖啡馆', { target: { category: 'coffee_shop' }, scope: { type: 'city', name: '成都' } }),
+    row('海淀区找家电影院', { target: { category: 'cinema' }, scope: { type: 'district', name: '海淀区' } }),
+    row('外滩附近找家酒吧', { target: { category: 'bar_or_pub' }, scope: { type: 'landmark', name: '外滩' } }),
+    row('西安找家博物馆', { target: { category: 'museum' }, scope: { type: 'city', name: '西安' } }),
+    row('静安寺地铁站附近找餐厅', { target: { category: 'restaurant' }, scope: { type: 'landmark', name: '静安寺地铁站' } })
+  ]],
+  ['距离、数值与硬条件', [
+    row('中山公园一公里内找加油站', { target: { category: 'gas' }, scope: { type: 'landmark', name: '中山公园' }, constraints: [{ field: 'distance', op: 'lte', value: 1000, unit: 'm' }] }),
+    row('中山公园1km以内找加油站', { target: { category: 'gas' }, scope: { type: 'landmark', name: '中山公园' }, constraints: [{ field: 'distance', op: 'lte', value: 1000, unit: 'm' }] }),
+    row('中山公园一千米内找加油站', { target: { category: 'gas' }, scope: { type: 'landmark', name: '中山公园' }, constraints: [{ field: 'distance', op: 'lte', value: 1000, unit: 'm' }] }),
+    row('静安寺500米内找咖啡店', { target: { category: 'coffee_shop' }, scope: { type: 'landmark', name: '静安寺' }, constraints: [{ field: 'distance', op: 'lte', value: 500, unit: 'm' }] }),
+    row('附近200米内找便利店', { target: { category: 'convenience_store' }, scope: { type: 'nearby' }, constraints: [{ field: 'distance', op: 'lte', value: 200, unit: 'm' }] }),
+    row('不超过3公里的充电站', { target: { category: 'charger' }, constraints: [{ field: 'distance', op: 'lte', value: 3000, unit: 'm' }] }),
+    row('中山公园1.5公里内找餐厅', { target: { category: 'restaurant' }, scope: { type: 'landmark', name: '中山公园' }, constraints: [{ field: 'distance', op: 'lte', value: 1500, unit: 'm' }] }),
+    row('找个近一点的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'distance', direction: 'lower' }] }, { forbidConstraints: ['distance'] }),
+    row('找个不要太远的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'distance', direction: 'lower' }] }, { forbidConstraints: ['distance'] }),
+    row('找评分至少4.5分的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'rating', op: 'gte', value: 4.5 }] }),
+    row('找评分4.7到5.0的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'rating', op: 'gte', value: 4.7 }] }),
+    row('找人均100元以下的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'lte', value: 100, unit: 'CNY' }] }),
+    row('找人均200元以上的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'gte', value: 200, unit: 'CNY' }] }),
+    row('找人均50到100元的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'range', value: [50, 100], unit: 'CNY' }] }),
+    row('找现在营业的咖啡店', { target: { category: 'coffee_shop' }, constraints: [{ field: 'open_now', op: 'eq', value: true }] }),
+    row('找必须有洗手间的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'other', raw: '必须有洗手间' }] }),
+    row('找必须有停车场的酒店', { target: { category: 'hotel' }, constraints: [{ field: 'parking', op: 'eq', value: true }] }),
+    row('找五公里以内的加油站', { target: { category: 'gas' }, constraints: [{ field: 'distance', op: 'lte', value: 5000, unit: 'm' }] }),
+    row('找人均 50 元以内的咖啡馆', { target: { category: 'coffee_shop' }, constraints: [{ field: 'price_per_person', op: 'lte', value: 50, unit: 'CNY' }] }),
+    row('找人均 300 元以上的酒店', { target: { category: 'hotel' }, constraints: [{ field: 'price_per_person', op: 'gte', value: 300, unit: 'CNY' }] }),
+    row('找人均 80 到 150 元的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'range', value: [80, 150], unit: 'CNY' }] }),
+    row('找个便宜点的酒店', { target: { category: 'hotel' }, preferences: [{ field: 'price', direction: 'lower' }] }, { forbidConstraints: ['price_per_person'] }),
+    row('找人均超过 200 元的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'gt', value: 200, unit: 'CNY' }] }),
+    row('找人均低于 60 元的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'price_per_person', op: 'lt', value: 60, unit: 'CNY' }] }),
+    row('找能停车的电影院', { target: { category: 'cinema' }, constraints: [{ field: 'parking', op: 'eq', value: true }] }),
+    row('找现在营业的便利店', { target: { category: 'convenience_store' }, constraints: [{ field: 'open_now', op: 'eq', value: true }] })
+  ]],
+  ['业务词、偏好与组合', [
+    row('找网红餐厅', { target: { category: 'restaurant' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('南京西路附近的网红餐厅', { target: { category: 'restaurant' }, scope: { type: 'landmark', name: '南京西路' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('哈尔滨美食推荐', { target: { category: 'restaurant' }, scope: { type: 'city', name: '哈尔滨' } }),
+    row('上海必打卡美食榜', { target: { category: 'restaurant' }, scope: { type: 'city', name: '上海' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('南京的景点推荐', { target: { category: 'scenic' }, scope: { type: 'city', name: '南京' } }),
+    row('找评分高一点的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'rating', direction: 'higher' }] }, { forbidConstraints: ['rating'] }),
+    row('找个安静的咖啡店', { target: { category: 'coffee_shop' }, preferences: [{ field: 'other', raw: '安静' }] }),
+    row('找个好停车的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'other', raw: '好停车' }] }),
+    row('找个不用排队的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'other', raw: '不用排队' }] }),
+    row('找个又近又便宜的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'distance', direction: 'lower' }, { field: 'price', direction: 'lower' }] }),
+    row('找个有停车场、现在还营业的酒店', { target: { category: 'hotel' }, constraints: [{ field: 'parking', op: 'eq', value: true }, { field: 'open_now', op: 'eq', value: true }] }),
+    row('找人均至少100元、最多80元的餐厅', { target: { category: 'restaurant' }, intent: 'clarify', ambiguity: { type: 'conflict', field: 'price_per_person' }, constraints: [{ field: 'price_per_person', op: 'gte', value: 100, unit: 'CNY', raw: '至少100元' }, { field: 'price_per_person', op: 'lte', value: 80, unit: 'CNY', raw: '最多80元' }] }),
+    row('咖啡店或便利店都行', { target: { any_of: [{ category: 'coffee_shop' }, { category: 'convenience_store' }] } }),
+    row('找评价数至少1000条的餐厅', { target: { category: 'restaurant' }, constraints: [{ field: 'review_count', op: 'gte', value: 1000 }] }),
+    row('找个人少的餐厅', { target: { category: 'restaurant' }, preferences: [{ field: 'other', raw: '人少' }] }),
+    row('找评分至少 4.8 分的景点', { target: { category: 'scenic' }, constraints: [{ field: 'rating', op: 'gte', value: 4.8 }] }),
+    row('三里屯必打卡的酒吧', { target: { category: 'bar_or_pub' }, scope: { type: 'district', name: '三里屯商圈' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('西安必打卡博物馆', { target: { category: 'museum' }, scope: { type: 'city', name: '西安' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('南京路上的美食榜餐厅', { target: { category: 'restaurant' }, scope: { type: 'landmark', name: '南京路' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('找评分高一点的酒店', { target: { category: 'hotel' }, preferences: [{ field: 'rating', direction: 'higher' }] }, { forbidConstraints: ['rating'] })
+  ]],
+  ['澄清', [
+    row('帮我找一个', { intent: 'clarify', missing: ['target'], ambiguity: { type: 'missing_target', field: 'target' }, ready: false }),
+    row('再近一点', { intent: 'clarify', missing: ['target'], ambiguity: { type: 'missing_target', field: 'target' }, preferences: [{ field: 'distance', direction: 'lower' }], ready: false }, { forbidConstraints: ['distance'] })
+  ]],
+  ['车机边界与复合', [
+    row('附近找个厕所', { target: { category: 'public_restroom' }, scope: { type: 'nearby' } }),
+    row('静安寺附近找药店', { target: { category: 'pharmacy' }, scope: { type: 'landmark', name: '静安寺' } }),
+    row('朝阳区找医院', { target: { category: 'hospital' }, scope: { type: 'district', name: '朝阳区' } }),
+    row('三里屯商圈找网红餐厅', { target: { category: 'restaurant' }, scope: { type: 'district', name: '三里屯商圈' }, constraints: [{ any_of: [{ field: 'rating', op: 'gte', value: 4.7 }, { field: 'review_count', op: 'gte', value: 1000 }] }] }),
+    row('上海静安寺附近找咖啡店', { target: { category: 'coffee_shop' }, scope: { type: 'landmark', name: '静安寺', city: '上海' } }),
+    row('浦东新区找停车场', { target: { category: 'parking' }, scope: { type: 'district', name: '浦东新区' } }),
+    row('中山公园一公里内找个好停车的奶茶店', { target: { category: 'tea_shop' }, scope: { type: 'landmark', name: '中山公园' }, constraints: [{ field: 'distance', op: 'lte', value: 1000, unit: 'm' }], preferences: [{ field: 'other', raw: '好停车' }] })
+  ]]
+];
+
+export const cases = groups.flatMap(([group, entries]) => entries.map(entry => ({ ...entry, id: 0, group })))
+  .map((entry, i) => ({ ...entry, id: String(i + 1).padStart(3, '0') }));

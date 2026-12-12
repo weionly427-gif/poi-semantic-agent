@@ -1,0 +1,1815 @@
+{
+  "updatedAt": "2026-12-11T15:02:27.880Z",
+  "phase": "semantic_parse_only_mvp",
+  "spec": "doubao/rules/spec.doubao.md",
+  "plannedCasesPerModel": 100,
+  "models": {
+    "Qwen/Qwen3.5-9B": {
+      "family": "Qwen",
+      "batch": "第一组",
+      "size": {
+        "totalB": 9,
+        "activeB": null
+      },
+      "total": 5,
+      "passed": 5,
+      "accuracyPct": 100,
+      "failureCount": 0,
+      "failureRatePct": 0,
+      "intentCorrect": 5,
+      "intentAccuracyPct": 100,
+      "rawFirstJson": 5,
+      "rawFirstJsonRatePct": 100,
+      "rawFirstPassed": 5,
+      "rawFirstAccuracyPct": 100,
+      "finalPassed": 5,
+      "finalAccuracyPct": 100,
+      "finalValidFrames": 5,
+      "finalValidFrameRatePct": 100,
+      "parseErrors": 0,
+      "invalidOutput": 0,
+      "apiErrors": 0,
+      "semanticFailures": 0,
+      "meanMs": 3860,
+      "p50Ms": 3807,
+      "p95Ms": 5287,
+      "maxMs": 5287,
+      "over5sRatePct": 20,
+      "over10sRatePct": 0,
+      "llmCalls": 5,
+      "retriedCases": 0,
+      "retryRatePct": 0,
+      "rateLimitedAttempts": 0,
+      "throttleWaitMs": 0,
+      "promptTokens": 34182,
+      "completionTokens": 407,
+      "usageReportedCases": 5,
+      "groups": {
+        "意图、类别与范围": {
+          "passed": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      },
+      "fields": {
+        "target": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "scope": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "constraints": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "preferences": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "dialogue": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "missing": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      }
+    },
+    "zai-org/GLM-5.3-Flash": {
+      "family": "GLM",
+      "batch": "第一组",
+      "size": {
+        "totalB": null,
+        "activeB": null
+      },
+      "total": 5,
+      "passed": 5,
+      "accuracyPct": 100,
+      "failureCount": 0,
+      "failureRatePct": 0,
+      "intentCorrect": 5,
+      "intentAccuracyPct": 100,
+      "rawFirstJson": 5,
+      "rawFirstJsonRatePct": 100,
+      "rawFirstPassed": 5,
+      "rawFirstAccuracyPct": 100,
+      "finalPassed": 5,
+      "finalAccuracyPct": 100,
+      "finalValidFrames": 5,
+      "finalValidFrameRatePct": 100,
+      "parseErrors": 0,
+      "invalidOutput": 0,
+      "apiErrors": 0,
+      "semanticFailures": 0,
+      "meanMs": 3894,
+      "p50Ms": 3772,
+      "p95Ms": 5020,
+      "maxMs": 5020,
+      "over5sRatePct": 20,
+      "over10sRatePct": 0,
+      "llmCalls": 5,
+      "retriedCases": 0,
+      "retryRatePct": 0,
+      "rateLimitedAttempts": 0,
+      "throttleWaitMs": 0,
+      "promptTokens": 33677,
+      "completionTokens": 755,
+      "usageReportedCases": 5,
+      "groups": {
+        "意图、类别与范围": {
+          "passed": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      },
+      "fields": {
+        "target": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "scope": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "constraints": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "preferences": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "dialogue": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "missing": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      }
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "family": "DeepSeek",
+      "batch": "第一组",
+      "size": {
+        "totalB": null,
+        "activeB": null
+      },
+      "total": 5,
+      "passed": 5,
+      "accuracyPct": 100,
+      "failureCount": 0,
+      "failureRatePct": 0,
+      "intentCorrect": 5,
+      "intentAccuracyPct": 100,
+      "rawFirstJson": 5,
+      "rawFirstJsonRatePct": 100,
+      "rawFirstPassed": 5,
+      "rawFirstAccuracyPct": 100,
+      "finalPassed": 5,
+      "finalAccuracyPct": 100,
+      "finalValidFrames": 5,
+      "finalValidFrameRatePct": 100,
+      "parseErrors": 0,
+      "invalidOutput": 0,
+      "apiErrors": 0,
+      "semanticFailures": 0,
+      "meanMs": 1154,
+      "p50Ms": 1156,
+      "p95Ms": 1366,
+      "maxMs": 1366,
+      "over5sRatePct": 0,
+      "over10sRatePct": 0,
+      "llmCalls": 5,
+      "retriedCases": 0,
+      "retryRatePct": 0,
+      "rateLimitedAttempts": 0,
+      "throttleWaitMs": 0,
+      "promptTokens": 33623,
+      "completionTokens": 199,
+      "usageReportedCases": 5,
+      "groups": {
+        "意图、类别与范围": {
+          "passed": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      },
+      "fields": {
+        "target": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "scope": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "constraints": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "preferences": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "dialogue": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "missing": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      }
+    },
+    "Qwen/Qwen3.5-35B-A3B": {
+      "family": "Qwen",
+      "batch": "第一组",
+      "size": {
+        "totalB": 35,
+        "activeB": 3
+      },
+      "total": 5,
+      "passed": 5,
+      "accuracyPct": 100,
+      "failureCount": 0,
+      "failureRatePct": 0,
+      "intentCorrect": 5,
+      "intentAccuracyPct": 100,
+      "rawFirstJson": 5,
+      "rawFirstJsonRatePct": 100,
+      "rawFirstPassed": 5,
+      "rawFirstAccuracyPct": 100,
+      "finalPassed": 5,
+      "finalAccuracyPct": 100,
+      "finalValidFrames": 5,
+      "finalValidFrameRatePct": 100,
+      "parseErrors": 0,
+      "invalidOutput": 0,
+      "apiErrors": 0,
+      "semanticFailures": 0,
+      "meanMs": 3189,
+      "p50Ms": 3400,
+      "p95Ms": 4323,
+      "maxMs": 4323,
+      "over5sRatePct": 0,
+      "over10sRatePct": 0,
+      "llmCalls": 5,
+      "retriedCases": 0,
+      "retryRatePct": 0,
+      "rateLimitedAttempts": 0,
+      "throttleWaitMs": 0,
+      "promptTokens": 34182,
+      "completionTokens": 407,
+      "usageReportedCases": 5,
+      "groups": {
+        "意图、类别与范围": {
+          "passed": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      },
+      "fields": {
+        "target": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "scope": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "constraints": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "preferences": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "dialogue": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "missing": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      }
+    },
+    "Qwen/Qwen3-14B": {
+      "family": "Qwen",
+      "batch": "第二组",
+      "size": {
+        "totalB": 14,
+        "activeB": null
+      },
+      "total": 5,
+      "passed": 5,
+      "accuracyPct": 100,
+      "failureCount": 0,
+      "failureRatePct": 0,
+      "intentCorrect": 5,
+      "intentAccuracyPct": 100,
+      "rawFirstJson": 5,
+      "rawFirstJsonRatePct": 100,
+      "rawFirstPassed": 5,
+      "rawFirstAccuracyPct": 100,
+      "finalPassed": 5,
+      "finalAccuracyPct": 100,
+      "finalValidFrames": 5,
+      "finalValidFrameRatePct": 100,
+      "parseErrors": 0,
+      "invalidOutput": 0,
+      "apiErrors": 0,
+      "semanticFailures": 0,
+      "meanMs": 2523,
+      "p50Ms": 2210,
+      "p95Ms": 3733,
+      "maxMs": 3733,
+      "over5sRatePct": 0,
+      "over10sRatePct": 0,
+      "llmCalls": 5,
+      "retriedCases": 0,
+      "retryRatePct": 0,
+      "rateLimitedAttempts": 0,
+      "throttleWaitMs": 0,
+      "promptTokens": 34923,
+      "completionTokens": 314,
+      "usageReportedCases": 5,
+      "groups": {
+        "意图、类别与范围": {
+          "passed": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      },
+      "fields": {
+        "target": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "scope": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "constraints": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "preferences": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "dialogue": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        },
+        "missing": {
+          "correct": 5,
+          "total": 5,
+          "accuracyPct": 100
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "id": "001",
+      "group": "意图、类别与范围",
+      "text": "附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 5287,
+      "wallMs": 5287,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6835,
+        "completion_tokens": 76,
+        "total_tokens": 6911
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"gas\"\n  },\n  \"scope\": {\n    \"type\": \"nearby\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "id": "002",
+      "group": "意图、类别与范围",
+      "text": "中山公园附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3807,
+      "wallMs": 3807,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6837,
+        "completion_tokens": 85,
+        "total_tokens": 6922
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"gas\"\n  },\n  \"scope\": {\n    \"type\": \"landmark\",\n    \"name\": \"中山公园\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "id": "003",
+      "group": "意图、类别与范围",
+      "text": "朝阳区找家酒店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 4950,
+      "wallMs": 4950,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6836,
+        "completion_tokens": 83,
+        "total_tokens": 6919
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"hotel\"\n  },\n  \"scope\": {\n    \"type\": \"district\",\n    \"name\": \"朝阳区\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "id": "004",
+      "group": "意图、类别与范围",
+      "text": "附近找个餐厅",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1876,
+      "wallMs": 1876,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6835,
+        "completion_tokens": 76,
+        "total_tokens": 6911
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"restaurant\"\n  },\n  \"scope\": {\n    \"type\": \"nearby\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "id": "005",
+      "group": "意图、类别与范围",
+      "text": "静安寺附近找奶茶店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3381,
+      "wallMs": 3381,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6839,
+        "completion_tokens": 87,
+        "total_tokens": 6926
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"tea_shop\"\n  },\n  \"scope\": {\n    \"type\": \"landmark\",\n    \"name\": \"静安寺\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "zai-org/GLM-5.3-Flash",
+      "id": "001",
+      "group": "意图、类别与范围",
+      "text": "附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 4295,
+      "wallMs": 4295,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6734,
+        "completion_tokens": 123,
+        "total_tokens": 6857
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"gas\"},\"scope\":{\"type\":\"nearby\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "zai-org/GLM-5.3-Flash",
+      "id": "002",
+      "group": "意图、类别与范围",
+      "text": "中山公园附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3772,
+      "wallMs": 3772,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6736,
+        "completion_tokens": 179,
+        "total_tokens": 6915
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"gas\"},\"scope\":{\"type\":\"landmark\",\"name\":\"中山公园\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "zai-org/GLM-5.3-Flash",
+      "id": "003",
+      "group": "意图、类别与范围",
+      "text": "朝阳区找家酒店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3372,
+      "wallMs": 3372,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6735,
+        "completion_tokens": 159,
+        "total_tokens": 6894
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"hotel\"},\"scope\":{\"type\":\"district\",\"name\":\"朝阳区\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "zai-org/GLM-5.3-Flash",
+      "id": "004",
+      "group": "意图、类别与范围",
+      "text": "附近找个餐厅",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3010,
+      "wallMs": 3010,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6734,
+        "completion_tokens": 144,
+        "total_tokens": 6878
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"restaurant\"},\"scope\":{\"type\":\"nearby\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "zai-org/GLM-5.3-Flash",
+      "id": "005",
+      "group": "意图、类别与范围",
+      "text": "静安寺附近找奶茶店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 5020,
+      "wallMs": 5020,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6738,
+        "completion_tokens": 150,
+        "total_tokens": 6888
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"tea_shop\"},\"scope\":{\"type\":\"landmark\",\"name\":\"静安寺\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "id": "001",
+      "group": "意图、类别与范围",
+      "text": "附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1366,
+      "wallMs": 1366,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6723,
+        "completion_tokens": 36,
+        "total_tokens": 6759
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"gas\"},\"scope\":{\"type\":\"nearby\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "id": "002",
+      "group": "意图、类别与范围",
+      "text": "中山公园附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1156,
+      "wallMs": 1156,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6725,
+        "completion_tokens": 41,
+        "total_tokens": 6766
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"gas\"},\"scope\":{\"type\":\"landmark\",\"name\":\"中山公园\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "id": "003",
+      "group": "意图、类别与范围",
+      "text": "朝阳区找家酒店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 893,
+      "wallMs": 893,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6725,
+        "completion_tokens": 41,
+        "total_tokens": 6766
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"hotel\"},\"scope\":{\"type\":\"district\",\"name\":\"朝阳区\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "id": "004",
+      "group": "意图、类别与范围",
+      "text": "附近找个餐厅",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1249,
+      "wallMs": 1249,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6723,
+        "completion_tokens": 37,
+        "total_tokens": 6760
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"restaurant\"},\"scope\":{\"type\":\"nearby\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "id": "005",
+      "group": "意图、类别与范围",
+      "text": "静安寺附近找奶茶店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1104,
+      "wallMs": 1104,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6727,
+        "completion_tokens": 44,
+        "total_tokens": 6771
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\"intent\":\"search\",\"target\":{\"category\":\"tea_shop\"},\"scope\":{\"type\":\"landmark\",\"name\":\"静安寺\"},\"dialogue\":{\"relation\":\"new_task\",\"rule_id\":\"T40\"}}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "id": "001",
+      "group": "意图、类别与范围",
+      "text": "附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3400,
+      "wallMs": 3400,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6835,
+        "completion_tokens": 76,
+        "total_tokens": 6911
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"gas\"\n  },\n  \"scope\": {\n    \"type\": \"nearby\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "id": "002",
+      "group": "意图、类别与范围",
+      "text": "中山公园附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 2115,
+      "wallMs": 2115,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6837,
+        "completion_tokens": 85,
+        "total_tokens": 6922
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"gas\"\n  },\n  \"scope\": {\n    \"type\": \"landmark\",\n    \"name\": \"中山公园\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "id": "003",
+      "group": "意图、类别与范围",
+      "text": "朝阳区找家酒店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 4323,
+      "wallMs": 4323,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6836,
+        "completion_tokens": 83,
+        "total_tokens": 6919
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"hotel\"\n  },\n  \"scope\": {\n    \"type\": \"district\",\n    \"name\": \"朝阳区\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "id": "004",
+      "group": "意图、类别与范围",
+      "text": "附近找个餐厅",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3619,
+      "wallMs": 3619,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6835,
+        "completion_tokens": 76,
+        "total_tokens": 6911
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"restaurant\"\n  },\n  \"scope\": {\n    \"type\": \"nearby\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "id": "005",
+      "group": "意图、类别与范围",
+      "text": "静安寺附近找奶茶店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 2489,
+      "wallMs": 2489,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6839,
+        "completion_tokens": 87,
+        "total_tokens": 6926
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"tea_shop\"\n  },\n  \"scope\": {\n    \"type\": \"landmark\",\n    \"name\": \"静安寺\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "id": "001",
+      "group": "意图、类别与范围",
+      "text": "附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 3733,
+      "wallMs": 3733,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6983,
+        "completion_tokens": 64,
+        "total_tokens": 7047
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": {\n    \"category\": \"gas\"\n  },\n  \"scope\": {\n    \"type\": \"nearby\"\n  },\n  \"dialogue\": {\n    \"relation\": \"new_task\",\n    \"rule_id\": \"T40\"\n  }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "id": "002",
+      "group": "意图、类别与范围",
+      "text": "中山公园附近找个加油站",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 2161,
+      "wallMs": 2161,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6985,
+        "completion_tokens": 64,
+        "total_tokens": 7049
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "gas"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "中山公园"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": { \"category\": \"gas\" },\n  \"scope\": { \"type\": \"landmark\", \"name\": \"中山公园\" },\n  \"dialogue\": { \"relation\": \"new_task\", \"rule_id\": \"T40\" }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "id": "003",
+      "group": "意图、类别与范围",
+      "text": "朝阳区找家酒店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 2210,
+      "wallMs": 2210,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6985,
+        "completion_tokens": 63,
+        "total_tokens": 7048
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "hotel"
+        },
+        "scope": {
+          "type": "district",
+          "name": "朝阳区"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": { \"category\": \"hotel\" },\n  \"scope\": { \"type\": \"district\", \"name\": \"朝阳区\" },\n  \"dialogue\": { \"relation\": \"new_task\", \"rule_id\": \"T40\" }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "id": "004",
+      "group": "意图、类别与范围",
+      "text": "附近找个餐厅",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 1975,
+      "wallMs": 1975,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6983,
+        "completion_tokens": 57,
+        "total_tokens": 7040
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "restaurant"
+        },
+        "scope": {
+          "type": "nearby"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": { \"category\": \"restaurant\" },\n  \"scope\": { \"type\": \"nearby\" },\n  \"dialogue\": { \"relation\": \"new_task\", \"rule_id\": \"T40\" }\n}"
+      ],
+      "error": null
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "id": "005",
+      "group": "意图、类别与范围",
+      "text": "静安寺附近找奶茶店",
+      "pass": true,
+      "intentCorrect": true,
+      "failures": [],
+      "rawFirst": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        }
+      },
+      "rawFailures": [],
+      "rawPass": true,
+      "finalFailures": [],
+      "finalPass": true,
+      "ms": 2538,
+      "wallMs": 2538,
+      "throttleEvents": 0,
+      "throttleWaitMs": 0,
+      "llmCalls": 1,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 6987,
+        "completion_tokens": 66,
+        "total_tokens": 7053
+      },
+      "actual": {
+        "intent": "search",
+        "target": {
+          "category": "tea_shop"
+        },
+        "scope": {
+          "type": "landmark",
+          "name": "静安寺"
+        },
+        "dialogue": {
+          "relation": "new_task",
+          "rule_id": "T40"
+        },
+        "ready": true
+      },
+      "rawAnswers": [
+        "{\n  \"intent\": \"search\",\n  \"target\": { \"category\": \"tea_shop\" },\n  \"scope\": { \"type\": \"landmark\", \"name\": \"静安寺\" },\n  \"dialogue\": { \"relation\": \"new_task\", \"rule_id\": \"T40\" }\n}"
+      ],
+      "error": null
+    }
+  ]
+}

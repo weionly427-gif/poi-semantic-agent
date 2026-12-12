@@ -1,16 +1,15 @@
 {
-  "version": "v1",
+  "version": "v0.6",
   "source": "data/source_kind.txt",
-  "total": 156,
-  "recommendable_count": 91,
-  "high_freq_count": 37,
+  "total": 157,
+  "recommendable_count": 92,
+  "high_freq_count": 38,
   "merged_count": 59,
   "prompt_kinds": [
     "airport",
     "amusement_park",
     "animal_park",
     "atm",
-    "auto_service_maintenance",
     "bank",
     "bar_or_pub",
     "bus_station",
@@ -21,16 +20,13 @@
     "coffee_shop",
     "convenience_store",
     "gas",
-    "grocery_store",
     "hospital",
     "hotel",
     "ktv",
     "mall",
     "museum",
-    "other_accommodation",
     "park_recreation_area",
     "parking",
-    "parking_garage_house",
     "pharmacy",
     "police_station",
     "public_restroom",
@@ -40,8 +36,8 @@
     "scenic",
     "subway",
     "supermarket",
+    "tea_shop",
     "taxi_stand",
-    "tourist_attraction",
     "train_station"
   ],
   "canonical_map": {
@@ -77,7 +73,6 @@
     "health_agency": "clinic",
     "auto_dealerships": "car_4s",
     "auto_dealership_used_cars": "car_4s",
-    "repair_service": "auto_service_maintenance",
     "rental_car_agency": "car_4s",
     "automobile_club": "car_4s",
     "truck_stop_plaza": "rest_area",
@@ -103,7 +98,8 @@
     "marina": "bus_station",
     "dock": "bus_station",
     "special": "other",
-    "specialty": "other"
+    "specialty": "other",
+    "auto_service_maintenance": "repair_service"
   },
   "other_fallback": {
     "by_category": {
@@ -123,9 +119,9 @@
       "education": "mall",
       "public": "rest_area",
       "geo": "scenic",
-      "other": "restaurant"
+      "other": "other"
     },
-    "default": "restaurant",
+    "default": "other",
     "x-note": "LLM 输出 other 或低频 key 时，先用全量 aliases 二次匹配，再走 canonical，最后按大类兜底；原始说法留在 poi.raw_text 与 ambiguities.raw，可追溯。"
   },
   "data_issues": [],
@@ -143,7 +139,9 @@
         "购物中心",
         "商场",
         "逛商场",
-        "买东西"
+        "买东西",
+        "购物",
+        "商圈"
       ]
     },
     {
@@ -179,7 +177,9 @@
         "填饱肚子",
         "吃口热的",
         "餐听",
-        "饭点"
+        "饭点",
+        "美食",
+        "馆子"
       ]
     },
     {
@@ -205,7 +205,6 @@
       "high_freq": false,
       "canonical": null,
       "aliases": [
-        "省",
         "州会"
       ]
     },
@@ -234,7 +233,7 @@
       "canonical": "convenience_store",
       "aliases": [
         "食品杂货店",
-        "便利店"
+        "杂货店"
       ]
     },
     {
@@ -250,7 +249,8 @@
         "KTV",
         "卡拉OK",
         "唱歌",
-        "唱K"
+        "唱K",
+        "歌厅"
       ]
     },
     {
@@ -268,7 +268,8 @@
         "宾馆",
         "住宿",
         "住一晚",
-        "开房"
+        "开房",
+        "招待所"
       ]
     },
     {
@@ -347,7 +348,10 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "地铁站"
+        "地铁站",
+        "地铁",
+        "地铁口",
+        "轻轨站"
       ]
     },
     {
@@ -418,7 +422,8 @@
         "风景区",
         "景区",
         "玩的地方",
-        "逛逛"
+        "逛逛",
+        "风景"
       ]
     },
     {
@@ -530,7 +535,8 @@
       "canonical": null,
       "aliases": [
         "警察局",
-        "派出所"
+        "派出所",
+        "警局"
       ]
     },
     {
@@ -543,7 +549,9 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "诊所"
+        "诊所",
+        "门诊",
+        "医疗站"
       ]
     },
     {
@@ -611,7 +619,10 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "公交车站"
+        "公交车站",
+        "公交站",
+        "汽车站",
+        "公交"
       ]
     },
     {
@@ -624,7 +635,8 @@
       "high_freq": true,
       "canonical": "hotel",
       "aliases": [
-        "其他住宿"
+        "其他住宿",
+        "民宿"
       ]
     },
     {
@@ -637,7 +649,9 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "汽车4S店"
+        "汽车4S店",
+        "4S店",
+        "4s店"
       ]
     },
     {
@@ -704,7 +718,8 @@
       "canonical": null,
       "aliases": [
         "公园",
-        "游乐区"
+        "游乐区",
+        "公园绿地"
       ]
     },
     {
@@ -869,6 +884,24 @@
       ]
     },
     {
+      "key": "tea_shop",
+      "label": "奶茶店/茶饮店",
+      "raw_key": null,
+      "raw_label": null,
+      "category": "dining",
+      "recommendable": true,
+      "high_freq": true,
+      "canonical": null,
+      "aliases": [
+        "奶茶店",
+        "奶茶",
+        "茶饮店",
+        "茶饮",
+        "买杯奶茶",
+        "果茶"
+      ]
+    },
+    {
       "key": "neighbourhood",
       "label": "街区/邻里区",
       "raw_key": null,
@@ -892,10 +925,9 @@
       "high_freq": true,
       "canonical": "parking",
       "aliases": [
-        "停车库",
-        "停车场",
         "室内停车",
-        "地下车库"
+        "地下车库",
+        "车库"
       ]
     },
     {
@@ -1003,7 +1035,8 @@
         "出租车停靠点",
         "打车点",
         "打车",
-        "叫车"
+        "叫车",
+        "出租车"
       ]
     },
     {
@@ -1139,15 +1172,8 @@
       "category": "auto",
       "recommendable": true,
       "high_freq": true,
-      "canonical": null,
-      "aliases": [
-        "汽车维修保养",
-        "修车",
-        "保养",
-        "车坏了",
-        "补胎",
-        "洗车"
-      ]
+      "canonical": "repair_service",
+      "aliases": []
     },
     {
       "key": "golf_course",
@@ -1172,7 +1198,10 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "火车站"
+        "火车站",
+        "高铁站",
+        "火车",
+        "列车站"
       ]
     },
     {
@@ -1227,7 +1256,8 @@
         "医院",
         "看病",
         "急诊",
-        "就医"
+        "就医",
+        "三甲医院"
       ]
     },
     {
@@ -1286,7 +1316,8 @@
         "便利店",
         "小卖部",
         "便力店",
-        "买瓶水"
+        "买瓶水",
+        "杂货铺"
       ]
     },
     {
@@ -1301,7 +1332,8 @@
       "aliases": [
         "超市",
         "大卖场",
-        "逛超市"
+        "逛超市",
+        "生鲜超市"
       ]
     },
     {
@@ -1314,7 +1346,6 @@
       "high_freq": false,
       "canonical": null,
       "aliases": [
-        "省",
         "州"
       ]
     },
@@ -1417,8 +1448,7 @@
       "high_freq": false,
       "canonical": null,
       "aliases": [
-        "市级行政中心",
-        "市政府"
+        "市级行政中心"
       ]
     },
     {
@@ -1618,7 +1648,8 @@
       "aliases": [
         "电影院",
         "看电影",
-        "影城"
+        "影城",
+        "影院"
       ]
     },
     {
@@ -1631,7 +1662,9 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "游乐园"
+        "游乐园",
+        "游乐场",
+        "主题乐园"
       ]
     },
     {
@@ -1686,7 +1719,8 @@
         "药店",
         "药房",
         "买药",
-        "药点"
+        "药点",
+        "大药房"
       ]
     },
     {
@@ -1712,7 +1746,9 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "博物馆"
+        "博物馆",
+        "展览馆",
+        "展馆"
       ]
     },
     {
@@ -1738,8 +1774,7 @@
       "high_freq": false,
       "canonical": "scenic",
       "aliases": [
-        "寺庙",
-        "宗教场所"
+        "寺庙"
       ]
     },
     {
@@ -1751,9 +1786,7 @@
       "recommendable": true,
       "high_freq": false,
       "canonical": "scenic",
-      "aliases": [
-        "旅游景点"
-      ]
+      "aliases": []
     },
     {
       "key": "village",
@@ -1909,7 +1942,8 @@
       "high_freq": true,
       "canonical": "scenic",
       "aliases": [
-        "旅游景点"
+        "旅游景点",
+        "名胜古迹"
       ]
     },
     {
@@ -2034,7 +2068,9 @@
       "high_freq": true,
       "canonical": null,
       "aliases": [
-        "机场"
+        "机场",
+        "飞机场",
+        "航空港"
       ]
     },
     {
@@ -2059,22 +2095,28 @@
       "recommendable": false,
       "high_freq": false,
       "canonical": "other",
-      "aliases": [
-        "特殊",
-        "特色"
-      ]
+      "aliases": []
     },
     {
       "key": "repair_service",
-      "label": "维修服务",
+      "label": "汽车维修保养/维修服务",
       "raw_key": null,
       "raw_label": null,
       "category": "auto",
       "recommendable": true,
       "high_freq": true,
-      "canonical": "auto_service_maintenance",
+      "canonical": null,
       "aliases": [
-        "维修服务"
+        "维修服务",
+        "汽车维修保养",
+        "修车",
+        "保养",
+        "车坏了",
+        "补胎",
+        "洗车",
+        "汽车维修",
+        "维修店",
+        "修车店"
       ]
     },
     {
@@ -2087,7 +2129,6 @@
       "high_freq": false,
       "canonical": "bus_station",
       "aliases": [
-        "码头",
         "泊位"
       ]
     },
@@ -2263,7 +2304,6 @@
       "high_freq": false,
       "canonical": "other",
       "aliases": [
-        "特殊",
         "定制"
       ]
     },

@@ -1,0 +1,147 @@
+{
+  "createdAt": "2026-12-11T22:59:26.563142+08:00",
+  "source": "/Users/suwei/Desktop/codex-review-snapshot/doubao",
+  "snapshot": "/Users/suwei/Documents/ChatGPT/aigc/review-evidence/model-evaluation/20261211-225926/doubao",
+  "temperature": 0,
+  "max_tokens": 1500,
+  "smokeCases": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "models": [
+    {
+      "batch": "第一组",
+      "name": "Qwen 3.5 9B",
+      "id": "Qwen/Qwen3.5-9B",
+      "parameters": "9B"
+    },
+    {
+      "batch": "第一组",
+      "name": "GLM 5.3 Flash",
+      "id": "zai-org/GLM-5.3-Flash",
+      "parameters": "320B 总参数 / 18B 激活"
+    },
+    {
+      "batch": "第一组",
+      "name": "DeepSeek V4.1 Flash",
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "parameters": "552B 总参数"
+    },
+    {
+      "batch": "第一组",
+      "name": "Qwen 3.5 35B-A3B",
+      "id": "Qwen/Qwen3.5-35B-A3B",
+      "parameters": "35B 总参数 / 3B 激活"
+    },
+    {
+      "batch": "第二组",
+      "name": "Qwen 3 14B",
+      "id": "Qwen/Qwen3-14B",
+      "parameters": "约 14.8B"
+    }
+  ],
+  "hashes": {
+    "benchmark/cases.mvp.doubao.mjs": "4c784ec3cd5c1b6cef3923f0a072af01ddcae78bdbca471d26f9f8f4e71a29cc",
+    "benchmark/compare.mvp.doubao.mjs": "0812433b3d5b50099933742a80e1f55c623183a00eae0937df4fd8a360f0bbc0",
+    "benchmark/judge.mvp.doubao.mjs": "b92c6c6f2a6b3d8b522940160a685e2d52dc43ec5b557435e6fed03377468c0a",
+    "benchmark/models.doubao.json": "ba396af598aef0e44bc621866c6b5c1b108bee126f67ed1638b4521f50d20015",
+    "benchmark/benchmark-mvp.doubao.md": "69ed030cf46cebfb76125c44234e073e5491adceab5df8af60f8bac0b0354140",
+    "benchmark/regression.mvp.doubao.test.mjs": "1fcc4fa0b92f52360b2d9660fdf71cf6c43aca38fcb0860eee24cdcf35618033",
+    "rules/kinds.doubao.json": "fdeeed94b5e315b7aa520e129062ac017862796ba77dbafed8669ad7a6d85f4e",
+    "rules/spec.doubao.md": "06371e59654b926ee664cf0412fb3a4c0b91942a22fb88d605c93a03f738ffa7",
+    "rules/dialogue-policy.doubao.json": "582ead3b291bf3bf821f933cd4fdb6ed48816c709327f4d72b01db242ee95daa",
+    "rules/kinds-notes.doubao.md": "fa6dc81aaf40b95bc2711ff0ac9535654951ae116ac7584c5b223dc3fdcc0cc6",
+    "src/agent.doubao.mjs": "05e71e547447069ead34b1472821cc5fb78a54a61ac95512bc6439e57ed1667f"
+  },
+  "thinkingByModel": {
+    "Qwen/Qwen3.5-9B": false,
+    "zai-org/GLM-5.3-Flash": true,
+    "deepseek-ai/DeepSeek-V4.1-Flash": false,
+    "Qwen/Qwen3.5-35B-A3B": false,
+    "Qwen/Qwen3-14B": false
+  },
+  "glmException": "User explicitly approved separate GLM thinking-enabled test.",
+  "requestGuardHash": "06bfbebb698078ffd317a764c37fdd0f124093dcf69a750c32c580c1ec4cc80c",
+  "default_enable_thinking": false,
+  "inferenceMode": "Per-model; GLM thinking enabled by explicit user approval, other four disabled.",
+  "requestAuditSummary": {
+    "Qwen/Qwen3.5-9B": {
+      "requests": 104,
+      "httpStatuses": {
+        "200": 104
+      },
+      "returnedModels": [
+        "Qwen/Qwen3.5-9B"
+      ],
+      "reasoningTokens": 0,
+      "reasoningOutputRequests": 0,
+      "requestedThinkingModes": [
+        false
+      ]
+    },
+    "zai-org/GLM-5.3-Flash": {
+      "requests": 101,
+      "httpStatuses": {
+        "200": 101
+      },
+      "returnedModels": [
+        "zai-org/GLM-5.3-Flash"
+      ],
+      "reasoningTokens": 18588,
+      "reasoningOutputRequests": 98,
+      "requestedThinkingModes": [
+        false,
+        true
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "requests": 100,
+      "httpStatuses": {
+        "200": 99,
+        "451": 1
+      },
+      "returnedModels": [
+        "deepseek-ai/DeepSeek-V4.1-Flash"
+      ],
+      "reasoningTokens": 0,
+      "reasoningOutputRequests": 0,
+      "requestedThinkingModes": [
+        false
+      ]
+    },
+    "Qwen/Qwen3.5-35B-A3B": {
+      "requests": 107,
+      "httpStatuses": {
+        "200": 99,
+        "429": 7,
+        "503": 1
+      },
+      "returnedModels": [
+        "Qwen/Qwen3.5-35B-A3B"
+      ],
+      "reasoningTokens": 0,
+      "reasoningOutputRequests": 0,
+      "requestedThinkingModes": [
+        false
+      ]
+    },
+    "Qwen/Qwen3-14B": {
+      "requests": 108,
+      "httpStatuses": {
+        "200": 101,
+        "429": 7
+      },
+      "returnedModels": [
+        "Qwen/Qwen3-14B"
+      ],
+      "reasoningTokens": 0,
+      "reasoningOutputRequests": 0,
+      "requestedThinkingModes": [
+        false
+      ]
+    }
+  }
+}

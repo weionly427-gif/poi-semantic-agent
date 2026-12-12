@@ -1,0 +1,1380 @@
+{
+  "runDirectory": "/Users/suwei/Documents/ChatGPT/aigc/review-evidence/model-evaluation/20261211-225926",
+  "totalCases": 500,
+  "smokeCases": 25,
+  "thinkingVerifiedForFourModels": true,
+  "models": [
+    {
+      "name": "Qwen 3.5 9B",
+      "model": "Qwen/Qwen3.5-9B",
+      "thinking": false,
+      "smokePassed": 5,
+      "passed": 89,
+      "rawPassed": 89,
+      "finalPassed": 90,
+      "total": 100,
+      "p50Ms": 3381,
+      "p95Ms": 7048,
+      "meanMs": 4093,
+      "retryCases": 4,
+      "apiOrParseErrors": 3,
+      "requestErrors": 0,
+      "invalidOutputs": 3,
+      "errorStatuses": {
+        "200": 3
+      },
+      "semanticFailures": 11,
+      "repairedCases": [
+        "071"
+      ],
+      "failures": [
+        {
+          "id": "033",
+          "text": "高速路上的休息区",
+          "httpStatus": 200,
+          "error": "模型输出无效：语义 JSON 未通过字段校验",
+          "rawFailures": [
+            "语义 JSON 未通过字段校验",
+            "scope 期望 省略；实际 {}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "解析异常：模型输出无效：语义 JSON 未通过字段校验"
+          ],
+          "actual": null,
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "rest_area"
+            },
+            "scope": {},
+            "constraints": [],
+            "preferences": [],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "038",
+          "text": "找家民宿住一晚",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "constraints 期望 省略；实际 [{\"field\":\"other\",\"raw\":\"住一晚\"}]",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "constraints 期望 省略；实际 [{\"field\":\"other\",\"raw\":\"住一晚\"}]",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "hotel"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "other",
+                "raw": "住一晚"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "hotel"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "other",
+                "raw": "住一晚"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "051",
+          "text": "不超过3公里的充电站",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "charger"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 3000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "charger"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 3000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "057",
+          "text": "找人均100元以下的餐厅",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "constraints 期望 [{\"field\":\"price_per_person\",\"op\":\"lte\",\"value\":100,\"unit\":\"CNY\"}]；实际 [{\"field\":\"price_per_person\",\"op\":\"lt\",\"value\":100,\"unit\":\"CNY\"}]"
+          ],
+          "finalFailures": [
+            "constraints 期望 [{\"field\":\"price_per_person\",\"op\":\"lte\",\"value\":100,\"unit\":\"CNY\"}]；实际 [{\"field\":\"price_per_person\",\"op\":\"lt\",\"value\":100,\"unit\":\"CNY\"}]"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "price_per_person",
+                "op": "lt",
+                "value": 100,
+                "unit": "CNY"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "price_per_person",
+                "op": "lt",
+                "value": 100,
+                "unit": "CNY"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "063",
+          "text": "找五公里以内的加油站",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "gas"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 5000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "gas"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 5000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "064",
+          "text": "找人均 50 元以内的咖啡馆",
+          "httpStatus": 200,
+          "error": "模型输出无效：语义 JSON 未通过字段校验",
+          "rawFailures": [
+            "语义 JSON 未通过字段校验",
+            "scope 期望 省略；实际 {}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "解析异常：模型输出无效：语义 JSON 未通过字段校验"
+          ],
+          "actual": null,
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "coffee_shop"
+            },
+            "scope": {},
+            "constraints": [
+              {
+                "field": "price_per_person",
+                "op": "lte",
+                "value": 50,
+                "unit": "CNY"
+              }
+            ],
+            "preferences": [],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "065",
+          "text": "找人均 300 元以上的酒店",
+          "httpStatus": 200,
+          "error": "模型输出无效：语义 JSON 未通过字段校验",
+          "rawFailures": [
+            "语义 JSON 未通过字段校验",
+            "constraints 期望 [{\"field\":\"price_per_person\",\"op\":\"gte\",\"value\":300,\"unit\":\"CNY\"}]；实际 []",
+            "scope 期望 省略；实际 {}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "解析异常：模型输出无效：语义 JSON 未通过字段校验"
+          ],
+          "actual": null,
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "hotel",
+              "price_per_person": {
+                "op": "gte",
+                "value": 300,
+                "unit": "CNY"
+              }
+            },
+            "scope": {},
+            "constraints": [],
+            "preferences": [],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "071",
+          "text": "找现在营业的便利店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "语义 JSON 未通过字段校验",
+            "constraints 期望 [{\"field\":\"open_now\",\"op\":\"eq\",\"value\":true}]；实际 省略"
+          ],
+          "finalFailures": [],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "convenience_store"
+            },
+            "constraints": [
+              {
+                "field": "open_now",
+                "op": "eq",
+                "value": true
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "convenience_store",
+              "constraints": [
+                {
+                  "field": "open_now",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "081",
+          "text": "找个又近又便宜的餐厅",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "preferences": [
+              {
+                "field": "distance",
+                "direction": "lower"
+              },
+              {
+                "field": "price",
+                "direction": "lower"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "preferences": [
+              {
+                "field": "distance",
+                "direction": "lower"
+              },
+              {
+                "field": "price",
+                "direction": "lower"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "092",
+          "text": "帮我找一个",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "ambiguity 期望 {\"type\":\"missing_target\",\"field\":\"target\"}；实际 {\"type\":\"missing_target\"}"
+          ],
+          "finalFailures": [
+            "ambiguity 期望 {\"type\":\"missing_target\",\"field\":\"target\"}；实际 {\"type\":\"missing_target\"}"
+          ],
+          "actual": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "093",
+          "text": "再近一点",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "ambiguity 期望 {\"type\":\"missing_target\",\"field\":\"target\"}；实际 {\"type\":\"missing_target\"}",
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "finalFailures": [
+            "ambiguity 期望 {\"type\":\"missing_target\",\"field\":\"target\"}；实际 {\"type\":\"missing_target\"}",
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "actual": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "promptTokens": 711663,
+        "completionTokens": 10368
+      }
+    },
+    {
+      "name": "GLM 5.3 Flash",
+      "model": "zai-org/GLM-5.3-Flash",
+      "thinking": true,
+      "smokePassed": 5,
+      "passed": 98,
+      "rawPassed": 98,
+      "finalPassed": 98,
+      "total": 100,
+      "p50Ms": 4677,
+      "p95Ms": 14955,
+      "meanMs": 5942,
+      "retryCases": 0,
+      "apiOrParseErrors": 0,
+      "requestErrors": 0,
+      "invalidOutputs": 0,
+      "errorStatuses": {},
+      "semanticFailures": 2,
+      "repairedCases": [],
+      "failures": [
+        {
+          "id": "037",
+          "text": "附近找家杂货店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "finalFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "038",
+          "text": "找家民宿住一晚",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "target 期望 {\"category\":\"hotel\"}；实际 {\"category\":\"other\",\"raw\":\"民宿\"}"
+          ],
+          "finalFailures": [
+            "target 期望 {\"category\":\"hotel\"}；实际 {\"category\":\"other\",\"raw\":\"民宿\"}"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "民宿"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "民宿"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "promptTokens": 673625,
+        "completionTokens": 22675
+      }
+    },
+    {
+      "name": "DeepSeek V4.1 Flash",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "thinking": false,
+      "smokePassed": 5,
+      "passed": 97,
+      "rawPassed": 97,
+      "finalPassed": 97,
+      "total": 100,
+      "p50Ms": 1042,
+      "p95Ms": 1640,
+      "meanMs": 1095,
+      "retryCases": 0,
+      "apiOrParseErrors": 1,
+      "requestErrors": 1,
+      "invalidOutputs": 0,
+      "errorStatuses": {
+        "451": 1
+      },
+      "semanticFailures": 2,
+      "repairedCases": [],
+      "failures": [
+        {
+          "id": "011",
+          "text": "天安门附近找药店",
+          "httpStatus": 451,
+          "error": "硅基流动请求失败 HTTP 451",
+          "rawFailures": [
+            "首次输出无效：\"undefined\" is not valid JSON"
+          ],
+          "finalFailures": [
+            "解析异常：硅基流动请求失败 HTTP 451"
+          ],
+          "actual": null,
+          "rawFirst": null
+        },
+        {
+          "id": "037",
+          "text": "附近找家杂货店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "finalFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "093",
+          "text": "再近一点",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "finalFailures": [
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "actual": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么类型的地点？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么类型的地点？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "promptTokens": 665804,
+        "completionTokens": 4717
+      }
+    },
+    {
+      "name": "Qwen 3.5 35B-A3B",
+      "model": "Qwen/Qwen3.5-35B-A3B",
+      "thinking": false,
+      "smokePassed": 5,
+      "passed": 97,
+      "rawPassed": 97,
+      "finalPassed": 97,
+      "total": 100,
+      "p50Ms": 2838,
+      "p95Ms": 5161,
+      "meanMs": 3036,
+      "retryCases": 0,
+      "apiOrParseErrors": 1,
+      "requestErrors": 1,
+      "invalidOutputs": 0,
+      "errorStatuses": {
+        "503": 1
+      },
+      "semanticFailures": 2,
+      "repairedCases": [],
+      "failures": [
+        {
+          "id": "044",
+          "text": "西安找家博物馆",
+          "httpStatus": 503,
+          "error": "硅基流动请求失败 HTTP 503",
+          "rawFailures": [
+            "首次输出无效：\"undefined\" is not valid JSON"
+          ],
+          "finalFailures": [
+            "解析异常：硅基流动请求失败 HTTP 503"
+          ],
+          "actual": null,
+          "rawFirst": null
+        },
+        {
+          "id": "093",
+          "text": "再近一点",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "finalFailures": [
+            "preferences 期望 [{\"field\":\"distance\",\"direction\":\"lower\"}]；实际 省略"
+          ],
+          "actual": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "100",
+          "text": "中山公园一公里内找个好停车的奶茶店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "constraints 期望 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"}]；实际 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"},{\"field\":\"other\",\"raw\":\"好停车\"}]",
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略"
+          ],
+          "finalFailures": [
+            "constraints 期望 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"}]；实际 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"},{\"field\":\"other\",\"raw\":\"好停车\"}]",
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "tea_shop"
+            },
+            "scope": {
+              "type": "landmark",
+              "name": "中山公园"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 1000,
+                "unit": "m"
+              },
+              {
+                "field": "other",
+                "raw": "好停车"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "tea_shop"
+            },
+            "scope": {
+              "type": "landmark",
+              "name": "中山公园"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 1000,
+                "unit": "m"
+              },
+              {
+                "field": "other",
+                "raw": "好停车"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "promptTokens": 676892,
+        "completionTokens": 9695
+      }
+    },
+    {
+      "name": "Qwen 3 14B",
+      "model": "Qwen/Qwen3-14B",
+      "thinking": false,
+      "smokePassed": 5,
+      "passed": 92,
+      "rawPassed": 92,
+      "finalPassed": 93,
+      "total": 100,
+      "p50Ms": 2710,
+      "p95Ms": 6391,
+      "meanMs": 3225,
+      "retryCases": 1,
+      "apiOrParseErrors": 0,
+      "requestErrors": 0,
+      "invalidOutputs": 0,
+      "errorStatuses": {},
+      "semanticFailures": 8,
+      "repairedCases": [
+        "093"
+      ],
+      "failures": [
+        {
+          "id": "008",
+          "text": "找一家咖啡店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "intent 期望 \"search\"；实际 \"clarify\"",
+            "target 期望 {\"category\":\"coffee_shop\"}；实际 省略",
+            "missing 期望 省略；实际 [\"target\"]",
+            "ambiguity 期望 省略；实际 {\"type\":\"missing_target\",\"field\":\"target\"}",
+            "search 不应有 follow_up"
+          ],
+          "finalFailures": [
+            "ready 期望 true；实际 false",
+            "intent 期望 \"search\"；实际 \"clarify\"",
+            "target 期望 {\"category\":\"coffee_shop\"}；实际 省略",
+            "missing 期望 省略；实际 [\"target\"]",
+            "ambiguity 期望 省略；实际 {\"type\":\"missing_target\",\"field\":\"target\"}",
+            "search 不应有 follow_up"
+          ],
+          "actual": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "clarify",
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target"
+            },
+            "follow_up": "你想找什么地方？",
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "037",
+          "text": "附近找家杂货店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "finalFailures": [
+            "target 期望 {\"category\":\"convenience_store\"}；实际 {\"category\":\"other\",\"raw\":\"杂货店\"}"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "other",
+              "raw": "杂货店"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "051",
+          "text": "不超过3公里的充电站",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "charger"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 3000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "charger"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 3000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "056",
+          "text": "找评分4.7到5.0的餐厅",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "语义 JSON 未通过字段校验",
+            "constraints 期望 [{\"field\":\"rating\",\"op\":\"gte\",\"value\":4.7}]；实际 [{\"field\":\"rating\",\"op\":\"range\",\"value\":[4.7,5],\"unit\":\"score\"}]"
+          ],
+          "finalFailures": [
+            "constraints 期望 [{\"field\":\"rating\",\"op\":\"gte\",\"value\":4.7}]；实际 [{\"field\":\"rating\",\"op\":\"range\",\"value\":[4.7,5]}]"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "rating",
+                "op": "range",
+                "value": [
+                  4.7,
+                  5
+                ]
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "rating",
+                "op": "range",
+                "value": [
+                  4.7,
+                  5
+                ],
+                "unit": "score"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "063",
+          "text": "找五公里以内的加油站",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "finalFailures": [
+            "scope 期望 省略；实际 {\"type\":\"nearby\"}",
+            "不应有 scope"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "gas"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 5000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "gas"
+            },
+            "scope": {
+              "type": "nearby"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 5000,
+                "unit": "m"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "079",
+          "text": "找个好停车的餐厅",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略",
+            "constraints 期望 省略；实际 [{\"field\":\"other\",\"raw\":\"好停车\"}]"
+          ],
+          "finalFailures": [
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略",
+            "constraints 期望 省略；实际 [{\"field\":\"other\",\"raw\":\"好停车\"}]"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "other",
+                "raw": "好停车"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "restaurant"
+            },
+            "constraints": [
+              {
+                "field": "other",
+                "raw": "好停车"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "093",
+          "text": "再近一点",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "search 必须包含有效 target",
+            "intent 期望 \"clarify\"；实际 \"search\"",
+            "missing 期望 [\"target\"]；实际 省略",
+            "ambiguity 期望 {\"type\":\"missing_target\",\"field\":\"target\"}；实际 省略",
+            "clarify 必须给出具体 follow_up"
+          ],
+          "finalFailures": [],
+          "actual": {
+            "intent": "clarify",
+            "preferences": [
+              {
+                "field": "distance",
+                "direction": "lower"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "missing": [
+              "target"
+            ],
+            "ambiguity": {
+              "type": "missing_target",
+              "field": "target",
+              "raw": "再近一点"
+            },
+            "follow_up": "你想找什么地方？",
+            "ready": false
+          },
+          "rawFirst": {
+            "intent": "search",
+            "preferences": [
+              {
+                "field": "distance",
+                "direction": "lower"
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        },
+        {
+          "id": "100",
+          "text": "中山公园一公里内找个好停车的奶茶店",
+          "httpStatus": 200,
+          "error": null,
+          "rawFailures": [
+            "constraints 期望 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"}]；实际 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"},{\"field\":\"parking\",\"op\":\"eq\",\"value\":true}]",
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略"
+          ],
+          "finalFailures": [
+            "constraints 期望 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"}]；实际 [{\"field\":\"distance\",\"op\":\"lte\",\"value\":1000,\"unit\":\"m\"},{\"field\":\"parking\",\"op\":\"eq\",\"value\":true}]",
+            "preferences 期望 [{\"field\":\"other\",\"raw\":\"好停车\"}]；实际 省略"
+          ],
+          "actual": {
+            "intent": "search",
+            "target": {
+              "category": "tea_shop"
+            },
+            "scope": {
+              "type": "landmark",
+              "name": "中山公园"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 1000,
+                "unit": "m"
+              },
+              {
+                "field": "parking",
+                "op": "eq",
+                "value": true
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            },
+            "ready": true
+          },
+          "rawFirst": {
+            "intent": "search",
+            "target": {
+              "category": "tea_shop"
+            },
+            "scope": {
+              "type": "landmark",
+              "name": "中山公园"
+            },
+            "constraints": [
+              {
+                "field": "distance",
+                "op": "lte",
+                "value": 1000,
+                "unit": "m"
+              },
+              {
+                "field": "parking",
+                "op": "eq",
+                "value": true
+              }
+            ],
+            "dialogue": {
+              "relation": "new_task",
+              "rule_id": "T40"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "promptTokens": 705705,
+        "completionTokens": 7734
+      }
+    }
+  ]
+}
