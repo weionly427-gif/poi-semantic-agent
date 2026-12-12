@@ -197,7 +197,7 @@ export async function parse(text, { previous = null, candidates = [], choices = 
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetcher('https://api.siliconflow.cn/v1/chat/completions', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type: application/json' },
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
     });
