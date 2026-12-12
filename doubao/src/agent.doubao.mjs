@@ -183,24 +183,24 @@ export function validate(v, { allowMissingTarget = false } = {}) {
   return v;
 }
 
-export async function parse(text, { previous = null, candidates = [], choices = [], fetcher = fetch, key = process.env.LLM_API_KEY || process.env.SILICONFLOW_API_KEY } = {}) {
+export async function parse(text, { previous = null, candidates = [], choices = [], fetcher = fetch, key = process.env.DEEPSEEK_API_KEY || process.env.LLM_API_KEY } = {}) {
   if (!str(text) || text.length > 4000) throw Error('请输入 1 至 4000 字的指令');
   text = text.trim();
 
   // 方案 A：单轮独立任务。previous / candidates / choices 仅保留接口兼容，不做继承、回填或候选绑定。
   const messagesInput = { text };
 
-  if (!key) throw Error('请配置硅基流动 LLM_API_KEY');
+  if (!key) throw Error('请配置 DeepSeek DEEPSEEK_API_KEY');
   const messages = [{ role: 'system', content: system + '\n' + contextRules }, { role: 'user', content: JSON.stringify(messagesInput) }];
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetcher('https://api.siliconflow.cn/v1/chat/completions', {
+    const res = await fetcher('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(30000),
-      body: JSON.stringify({ model: process.env.LLM_MODEL || 'Qwen/Qwen3.5-35B-A3B', messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
+      body: JSON.stringify({ model: process.env.LLM_MODEL || 'deepseek-flash', messages, temperature: 0, max_tokens: 1500, thinking: { type: 'disabled' }, response_format: { type: 'json_object' } })
     });
-    if (!res.ok) throw Error('硅基流动请求失败 HTTP ' + res.status);
+    if (!res.ok) throw Error('DeepSeek 请求失败 HTTP ' + res.status);
     const answer = (await res.json()).choices?.[0]?.message?.content;
     try {
       const parsed = JSON.parse(answer);

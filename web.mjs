@@ -49,6 +49,6 @@ export const server = http.createServer(async(req,res)=>{
   try{if(data.previous!=null)validate(data.previous)}catch{return reply(400,{error:'上一轮语义 JSON 无效'})}
   try{const frame=await parse(data.text,{previous:data.previous??null,candidates:data.home?.candidates || []});
     if(!data.home || data.parseOnly===true)return reply(200,frame);
-    reply(200,{frame,search:await homeSearch(frame,data.home)})}catch(e){reply(502,{error:e.message==='fetch failed'?'无法连接硅基流动，请检查网络':e.message})}
+    reply(200,{frame,search:await homeSearch(frame,data.home)})}catch(e){reply(502,{error:e.message==='fetch failed'?'无法连接 DeepSeek，请检查网络':e.message})}
 }).listen(port,address,()=>console.log('Web service listening on '+address+':'+port));
 
