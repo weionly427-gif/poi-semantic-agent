@@ -1,12 +1,12 @@
 # POI 语义 Agent · MVP v0.6
 
-输入完整中文地点需求，由 DeepSeek 模型生成结构化语义 JSON，再调用高德 Web 服务查询地点。Node.js 22+，无第三方运行依赖。
+输入完整中文地点需求，由硅基流动中转的 DeepSeek 模型生成结构化语义 JSON，再调用高德 Web 服务查询地点。Node.js 22+，无第三方运行依赖。
 
 当前为**单轮演示**：每轮独立，不继承上一轮；支持 search / clarify。澄清后需重新输入完整需求。“第二家”、导航、沿途搜索和多轮修改尚未接入本版。旧版实现可通过 Git 历史查看；历史实践日志描述当时版本，不作为本版规格。
 
 ## 本地运行
 
-复制 `.env.example` 为 `.env`，在本机填写 `DEEPSEEK_API_KEY`、`AMAP_WEB_KEY`。
+复制 `.env.example` 为 `.env`，在本机填写 `SILICONFLOW_API_KEY`、`AMAP_WEB_KEY`。
 
 ```sh
 node --env-file=.env web.mjs
@@ -15,13 +15,13 @@ node --env-file=.env cli.mjs "静安寺500米内找咖啡店"
 npm test
 ```
 
-默认模型 `deepseek-flash`（DeepSeek-V4.1-Flash），请求关闭思考模式、启用 JSON 输出。密钥仅保存在本机或后端环境变量，不放入前端、Git 或测评报告。
+默认模型 `deepseek-ai/DeepSeek-V4.1-Flash`（硅基流动中转），请求关闭思考模式、启用 JSON 输出。密钥仅保存在本机或后端环境变量，不放入前端、Git 或测评报告。
 
 ## 部署
 
 ### Render 同站演示
 
-仓库根目录为服务目录，启动命令 `npm start`，配置 Node.js 22+。设置后端环境变量 `DEEPSEEK_API_KEY`、`AMAP_WEB_KEY`，可选 `LLM_MODEL`（默认 `deepseek-flash`）。服务读取 Render 的 PORT，并监听 0.0.0.0。健康检查路径 `/health`。Render 同时提供网页和接口，前端 `POI_API_BASE` 留空走同站，无需修改前端配置。
+仓库根目录为服务目录，启动命令 `npm start`，配置 Node.js 22+。设置后端环境变量 `SILICONFLOW_API_KEY`、`AMAP_WEB_KEY`，可选 `LLM_MODEL`（默认 `deepseek-ai/DeepSeek-V4.1-Flash`）。服务读取 Render 的 PORT，并监听 0.0.0.0。健康检查路径 `/health`。Render 同时提供网页和接口，前端 `POI_API_BASE` 留空走同站，无需修改前端配置。
 
 ### GitHub Pages 前端 + Render 后端
 

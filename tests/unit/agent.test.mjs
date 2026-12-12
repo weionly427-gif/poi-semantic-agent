@@ -7,7 +7,7 @@ test('网页入口与评测使用同一实现；每轮不传历史，默认关�
   const previous = {intent:'search', target:{category:'hotel'}};
   const frame = await parse('静安寺500米内找咖啡店', {previous, key:'offline-test', fetcher:async (_,options) => {
     const request = JSON.parse(options.body);
-    assert.equal(request.thinking.type, 'disabled');
+    assert.equal(request.enable_thinking, false);
     assert.deepEqual(JSON.parse(request.messages[1].content), {text:'静安寺500米内找咖啡店'});
     return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({
       intent:'search', target:{category:'coffee_shop'}, scope:{type:'landmark',name:'静安寺'},

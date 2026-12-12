@@ -4,14 +4,14 @@ import {once} from 'node:events';
 
 test('网页→解析→高德链路与跨域预检（外部服务使用模拟响应）', async () => {
   process.env.PORT='0';
-  process.env.DEEPSEEK_API_KEY='offline-test';
+  process.env.SILICONFLOW_API_KEY='offline-test';
   process.env.AMAP_WEB_KEY='offline-test';
   process.env.ALLOWED_ORIGINS='https://weionly427-gif.github.io';
   const nativeFetch=globalThis.fetch, amapRequests=[];
   globalThis.fetch=async (input,options)=>{
     const url=new URL(input);
-    if(url.hostname==='api.deepseek.com'){
-      assert.equal(JSON.parse(options.body).thinking.type,'disabled');
+    if(url.hostname==='api.siliconflow.cn'){
+      assert.equal(JSON.parse(options.body).enable_thinking,false);
       return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({
         intent:'search',target:{category:'coffee_shop'},scope:{type:'landmark',name:'静安寺'},
         constraints:[{field:'distance',op:'lte',value:500,unit:'m'}],dialogue:{relation:'new_task',rule_id:'T40'}

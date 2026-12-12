@@ -9,7 +9,7 @@ const selectedModels = JSON.parse(readFileSync(new URL('./models.doubao.json', i
 const args = process.argv.slice(2);
 const arg = name => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const key = process.env.DEEPSEEK_API_KEY || process.env.LLM_API_KEY || process.env.SILICONFLOW_API_KEY;
+const key = process.env.SILICONFLOW_API_KEY || process.env.LLM_API_KEY;
 const percentile = (values, p) => values.length ? values.slice().sort((a, b) => a - b)[Math.ceil(values.length * p) - 1] : null;
 const percent = (count, total) => total ? Number((100 * count / total).toFixed(1)) : null;
 const family = id => /qwen/i.test(id) ? 'Qwen' : /deepseek/i.test(id) ? 'DeepSeek' : /glm|zai-org|thudm/i.test(id) ? 'GLM' : '其他';
@@ -172,7 +172,7 @@ if (args.includes('--discover')) {
   process.exit(chosen.every(m => m.listed) ? 0 : 1);
 }
 const models = (arg('--models') || selectedModels.map(m => m.id).join(',')).split(',').map(s => s.trim()).filter(Boolean);
-if (!key) throw Error('请在本机配置 DEEPSEEK_API_KEY 或 LLM_API_KEY；未发起模型请求');
+if (!key) throw Error('请在本机配置 SILICONFLOW_API_KEY 或 LLM_API_KEY；未发起模型请求');
 const ids = arg('--ids')?.split(',').map(s => s.trim());
 const limit = Number(arg('--limit') || cases.length);
 const delayMs = Number(arg('--delay-ms') ?? 1000);
