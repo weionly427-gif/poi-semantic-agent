@@ -200,7 +200,11 @@ export async function parse(text, { previous = null, candidates = [], choices = 
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify({ model: process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash', messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
     });
-    if (!res.ok) throw Error('硅基流动请求失败 HTTP ' + res.status);
+    if (!res.ok) {
+      let detail = '';
+      try { detail = (await res.json())?.error?.message || ''; } catch {}
+      throw Error('硅基流动请求失败 HTTP ' + res.status + (detail ? '：' + detail : ''));
+    }
     const answer = (await res.json()).choices?.[0]?.message?.content;
     try {
       const parsed = JSON.parse(answer);
