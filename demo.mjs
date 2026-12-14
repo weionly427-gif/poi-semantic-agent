@@ -38,7 +38,7 @@ export const sample=rows.map(([kind,name,address,distance,cost,rating,hours,park
 }));
 
 
-const op=t=>/至少|以上|不低于|起/.test(t)?'gte':/超过|高于|大于/.test(t)&&!t.includes('不超过')?'gt':/低于|小于|不到/.test(t)?'lt':'lte';
+const op=t=>/不超过/.test(t)?'lte':/至少|以上|不低于|起/.test(t)?'gte':/超过|高于|大于/.test(t)&&!t.includes('不超过')?'gt':/低于|小于|不到/.test(t)?'lt':'lte';
 export function localParse(input) {
   const text=input.replace(/\s/g,'').replace(/一公里/g,'1公里').replace(/两公里/g,'2公里').replace(/五百米/g,'500米');
   if(/北京|杭州|深圳|广州|南京市|成都|西湖|西安|中山公园|外滩|三里屯|徐家汇|陆家嘴|人民广场|浦东|沿途|高速|导航|地铁站|火车站/.test(text))
@@ -50,13 +50,13 @@ export function localParse(input) {
     if(found.length>1)throw Error('请指定一个类别，或用“或”连接两种地点。');
   }
   const targets=found.map(([category])=>{
-    const raw=text.match(/地下车库|民宿|火锅|面馆|川菜|日料/)?.[0];
+    const raw=({parking:/地下车库/,hotel:/民宿/,restaurant:/火锅|面馆|川菜|日料/})[category]?.exec(text)?.[0];
     return raw&&['parking','hotel','restaurant'].includes(category)?{category,raw}:{category};
   });
   const constraints=[],preferences=[];
   const put=(field,op,value,unit)=>constraints.push({field,op,value,...(unit?{unit}:{})});
   const prefer=(field,direction)=>preferences.push({field,direction});
-  const d=/(至少|超过|不到|小于)?(\d+\.?\d*)(?:到|至|[-~–])?(\d+\.?\d*)?(公里|千米|km|米|m)(以上|以内|内)?/i.exec(text);
+  const d=/(不超过|至少|超过|不到|小于)?(\d+\.?\d*)(?:到|至|[-~–])?(\d+\.?\d*)?(公里|千米|km|米|m)(以上|以内|内)?/i.exec(text);
   if(d) {
     const k=/^(米|m)$/i.test(d[4])?1:1000;
     put('distance',d[3]?'range':op(d[0]),d[3]?[+d[2]*k,+d[3]*k]:+d[2]*k,'m');
@@ -95,6 +95,13 @@ export function localSearch(frame) {
 export function followUp(text,previous){
   if(!previous)return null;
   const s=text.trim().replace(/[。！!，,？?]/g,'');
+  if(/^(?:改为|改成|换成|限制在|只看)?(?:人均|预算|评分|至少|不超过|最多|以内|以下|以上|内|到|至|公里|千米|米|元|块|分|[0-9. -])+$/.test(s)){
+    const changed=localParse(s+'的餐厅').constraints;
+    if(changed.length){
+      const keep=(previous.constraints||[]).filter(c=>!changed.some(d=>d.field===c.field));
+      return {...previous,constraints:[...keep,...changed]};
+    }
+  }
   const m=/^(?:再|更)?(便宜|近|评分高|高分)(?:一?点|些|的)?$/.exec(s);
   if(m){
     const field={便宜:'price',近:'distance',评分高:'rating',高分:'rating'}[m[1]];

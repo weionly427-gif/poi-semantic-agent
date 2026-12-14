@@ -74,11 +74,21 @@ export function decide(places,frame,limit=5) {
       const lo=Math.min(...values), hi=Math.max(...values);
       return p=>{
         const v=number(p[field]);
-        if(v===null) return 0;
+        if(v===null) return -1;
         const n=hi===lo?1:(v-lo)/(hi-lo);
         return weights[c.field]*(hi===lo||c.direction==='higher'?n:1-n);
       };
     });
+    if(scorePrefs.length===1){
+      const pref=scorePrefs[0];
+      const key=pref.field==='price'?'cost':pref.field;
+      list.sort((a,b)=>{
+        const x=number(a[key]),y=number(b[key]);
+        if(x===null||y===null)return Number(x===null)-Number(y===null);
+        return pref.direction==='higher'?y-x:x-y;
+      });
+      return list.slice(0,limit).map(({index,...place},i)=>({...place,ordinal:i+1}));
+    }
     const score=p=>scales.reduce((s,get)=>s+get(p),1-p.index/Math.max(rows.length,1));
     return list.sort((a,b)=>score(b)-score(a)||a.index-b.index).slice(0,limit)
       .map(({index,...place},i)=>({...place,ordinal:i+1}));

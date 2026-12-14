@@ -70,7 +70,7 @@ function details(p) {
 $('saved').onclick=()=>dialog('我的收藏',...(!saved.length?[node('p','还没有收藏。点击地点旁的爱心即可保存。')]:saved.map(p=>button(p.name+'　›',()=>details(p),'info'))));
 $('help').onclick=$('mode').onclick=()=>dialog('觅点 · v0.7',
  node('p',live?'当前连接语义模型和高德。缺失的信息会单独标记。':'当前为本地规则演示。上海静安寺周边的地点、数据和示意图均为虚构，不提供导航。仅支持示例类别及常见数字条件。'),
- node('p','试试「1公里内的咖啡馆，评分至少4.7分」。继续输入「便宜一点」「要能停车的」或「第二家」。点击条件标签可以移除条件。'),
+ node('p','试试「1公里内的咖啡馆，评分至少4.7分」。继续输入「便宜一点」「改成500米内」「要能停车的」或「第二家」。点击条件标签可以移除条件。'),
  node('p','在营业时间可识别时，按北京时间估算是否营业。临时变动请向商户确认。收藏保存在这台设备上。'));
 $('location').onclick=()=>{
   if(!live)return $('help').onclick();
@@ -160,7 +160,7 @@ async function run(text,next){
     const f=next||followUp(text,frame)||(live?await post('/parse',{text,parseOnly:true}):localParse(text));
     if(!f.ready)throw Error(f.follow_up||'请补充地点需求。');
     const r=live?await post('/search',{frame:f,home}):localSearch(f);
-    frame=f;result=r;query=text;$('sort').value='default';$('cmd').value='';$('cmd').placeholder=text+' · 继续搜索或追问';
+    frame=f;result=r;query=text;$('sort').value='default';$('cmd').value='';$('cmd').placeholder=text+' · 继续追问';
     $('status').textContent='';render();
   }catch(e){$('status').textContent=e.message+(result?' 下方保留上次结果。':'')}
   finally{busy=false;$('submit').disabled=false}
