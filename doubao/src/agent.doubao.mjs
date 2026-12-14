@@ -34,7 +34,7 @@ intent 枚举：${intents.join(', ')}。search=推荐 POI；clarify=目标缺失
 缺目标类别时 intent=clarify，必填 follow_up（一句具体问题），保留本轮已理解的目标、范围、条件、偏好和 ambiguity，一次只问最阻碍执行的一项。
 没有的字段省略，不输出解释、路线、搜索结果或 active_task；ready 由程序填写，模型不得输出。
 
-target 为单目标或 any_of 二选一；单目标至少含 category、brand 或 name，不能只有 raw；any_of（长度≥2）只含单目标，不嵌套、不与单目标字段混写。category 只能从下方类别字典的 key 中选择；表外类别用 category:"other" 并把原话写入 raw。可确定的品牌同时带 category（星巴克=coffee_shop）。
+target 为单目标或 any_of 二选一；单目标至少含 category、brand 或 name，不能只有 raw；any_of（长度≥2）只含单目标，不嵌套、不与单目标字段混写。category 只能从下方类别字典的 key 中选择；表外类别用 category:"other" 并把原话写入 raw。细分类如民宿、地下车库、川菜馆必须同时保留精确检索词 target.raw（只写地点类型，去掉距离、条件及语气词），禁止虚构品牌、城市和名称。可确定的品牌同时带 category（星巴克=coffee_shop）。
 scope.type 仅 nearby、landmark、district、city；nearby 只允许 type；landmark/district/city 带 name；城市+地标或区县用 city 附带城市名；纯城市用 city。没有明确地点/附近词则省略 scope，单独距离条件也不生成 nearby；高速路上等路线范围不在 MVP 内，省略 scope。三里屯及三里屯商圈统一 district/name:"三里屯商圈"。禁止 city_ref/current_city，默认城市由检索层提供；scope 内禁止距离字段。
 constraints 为硬条件，字段仅 distance、price_per_person、rating、review_count、parking、open_now、other：标准字段必须带 op 与 value，禁止 direction；distance 必带 unit:m，price_per_person 必带 unit:CNY，rating 取值 0~5，review_count 非负整数（range 两端同样受限），parking/open_now 用 op=eq 且 value 为布尔。无标准字段的强制要求用 {field:"other",raw:"原话"}，不得降为偏好，不带 op/value/unit/direction（例如必须有洗手间）。
 preferences 为软偏好，字段仅 distance、price、rating、other：方向类带 direction（lower/higher），不带 op/value/unit；other 只保留 {field:"other",raw:"原话"}，不带 direction。
@@ -193,18 +193,19 @@ export async function parse(text, { previous = null, candidates = [], choices = 
   if (!key) throw Error('请配置硅基流动 SILICONFLOW_API_KEY');
   const messages = [{ role: 'system', content: system + '\n' + contextRules }, { role: 'user', content: JSON.stringify(messagesInput) }];
 
+  const budget = AbortSignal.timeout(18000);
   const model = process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash';
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetcher('https://api.siliconflow.cn/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.any([budget, AbortSignal.timeout(12000)]),
       body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 1500, enable_thinking: false, response_format: { type: 'json_object' } })
     });
     if (!res.ok) {
-      let detail = '';
-      try { const b = await res.json(); detail = b?.error?.message || b?.message || b?.data || ''; } catch {}
-      throw Error('硅基流动请求失败 HTTP ' + res.status + ' [model=' + model + ']' + (detail ? '：' + detail : ''));
+      /* upstream details may contain sensitive data */
+
+      throw Error('硅基流动请求失败 HTTP ' + res.status + ' [model=' + model + ']');
     }
     const answer = (await res.json()).choices?.[0]?.message?.content;
     try {

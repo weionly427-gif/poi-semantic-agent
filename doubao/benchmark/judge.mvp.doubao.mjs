@@ -12,6 +12,11 @@ export function same(actual, expected, path = '') {
       return true;
     });
   }
+  // Extra targeting fields can silently change a map query. Raw wording is retained.
+  if (path === 'scope' || path === 'target' || path === 'target.any_of[]') {
+    const keys = path === 'scope' ? ['city','name'] : ['brand','name','category'];
+    if (keys.some(key => actual?.[key] !== undefined && expected?.[key] === undefined)) return false;
+  }
   if (expected && typeof expected === 'object')
     return Boolean(actual && typeof actual === 'object' && !Array.isArray(actual) &&
       Object.entries(expected).every(([k, v]) => same(actual[k], v, path ? path + '.' + k : k)));

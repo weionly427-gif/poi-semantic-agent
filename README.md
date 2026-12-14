@@ -1,57 +1,53 @@
-# POI 语义 Agent · MVP v0.6
+# 觅点 · POI 语义 Agent v0.7.0
 
-输入完整中文地点需求，由硅基流动中转的 DeepSeek 模型生成结构化语义 JSON，再调用高德 Web 服务查询地点。Node.js 22+，无第三方运行依赖。
+[打开 GitHub Pages 演示](https://weionly427-gif.github.io/poi-semantic-agent/) · [本版说明](RELEASE-v0.7.0.md)
 
-当前为**单轮演示**：每轮独立，不继承上一轮；支持 search / clarify。澄清后需重新输入完整需求。“第二家”、导航、沿途搜索和多轮修改尚未接入本版。旧版实现可通过 Git 历史查看；历史实践日志描述当时版本，不作为本版规格。
+用一句中文查找地点。支持按条件核验、偏好排序、多类别检索和有限追问。Node.js 22+，无第三方运行依赖。
 
-## 本地运行
+## 直接体验
 
-复制 `.env.example` 为 `.env`，在本机填写 `SILICONFLOW_API_KEY`、`AMAP_WEB_KEY`。
+GitHub Pages 默认使用本地规则和上海静安寺周边的 22 个虚构地点。示意图只显示相对分布，距离为样例字段。浏览器演示不调用在线模型或高德，不适合导航。可输入咖啡、餐厅、茶饮、停车、住宿、便利店、充电和加油需求。规则解析仅覆盖常见表达，请对照条件标签和解析详情核实。
+
+- 先搜索“1公里内找咖啡馆”，然后说“再近一点”“改成500米内”“第二家”。
+- 搜索“500米内评分至少4.8分、人均50元以下的餐厅”，比较去掉单个限制后能匹配几家。点击建议才会改变查询。
+- 搜索“咖啡馆或便利店”，切换排序，点地点查看详情。收藏仅保存在当前浏览器内。
+
+## 运行本地服务
+
+```sh
+npm test
+npm start
+# 打开 http://127.0.0.1:8789
+```
+
+无密钥时网页默认进入示例模式。在线模式需复制 `.env.example` 为 `.env`，填写 `SILICONFLOW_API_KEY`、`AMAP_WEB_KEY` 后执行以下命令。
 
 ```sh
 node --env-file=.env web.mjs
-# 浏览器打开 http://127.0.0.1:8789
 node --env-file=.env cli.mjs "静安寺500米内找咖啡店"
-npm test
 ```
 
-默认模型 `deepseek-ai/DeepSeek-V4.1-Flash`（硅基流动中转），请求关闭思考模式、启用 JSON 输出。密钥仅保存在本机或后端环境变量，不放入前端、Git 或测评报告。
+默认模型 `deepseek-ai/DeepSeek-V4.1-Flash`，可用 `LLM_MODEL` 覆盖。在线模式把搜索文本发给硅基流动，使用高德 Web 服务检索。真实调用会消耗额度。CLI 和解析接口仍按单轮处理，有限追问由网页对上次查询或当前列表进行操作。完整新查询替换原任务。暂不支持路线规划、通用对话记忆和导航。
 
-## 部署
+## 部署与数据边界
 
-### Render 同站演示
+- Pages 使用 `gh-pages` 分支根目录，将 `frontend/` 内的静态文件直接复制至发布根目录，保留空的 `.nojekyll`。更新 main 后须同步静态发布分支。
+- Render 等 Node 服务设置上述密钥，启动命令 `npm start`，读取 `PORT`，健康检查为 `/health`。服务端通过 `/config.js` 自动切换模式。
+- 如需 Pages 对接自有在线服务，在后端设置 `ALLOWED_ORIGINS=https://weionly427-gif.github.io`，在发布的 `config.js` 中仅设置 `window.POI_API_BASE` 为后端 HTTPS 地址。密钥只能位于后端。CORS 与进程内限流不能替代账号认证、网关限流和配额控制。代理后可能共享同一限额。
+- 高德检索默认周边 3 公里，单次最多 4 种目标，每种最多 3 页，每页 25 个候选。商圈按中心附近检索，未核验行政边界。显式距离上限最多 50 公里。放宽建议数量基于已召回的候选，重查结果可能不同。
+- 有证据满足全部硬条件才进入推荐。缺失信息单列，明确不符合则排除。评分、价格和距离支持数值比较及区间，组合条件使用三值逻辑。营业时间按北京时间估算，无法可靠解析时保留未知。停车仅接受明确字段，评价数等缺失信息不会推断。安静、人少等主观偏好只做提示。
+- 排序仅作用于本次召回的候选。单一数值偏好直接排序，多偏好按距离、价格、评分和原顺序以 4、3、2、1 加权。UI 手动排序只调整当前列表。
 
-仓库根目录为服务目录，启动命令 `npm start`，配置 Node.js 22+。设置后端环境变量 `SILICONFLOW_API_KEY`、`AMAP_WEB_KEY`，可选 `LLM_MODEL`（默认 `deepseek-ai/DeepSeek-V4.1-Flash`）。服务读取 Render 的 PORT，并监听 0.0.0.0。健康检查路径 `/health`。Render 同时提供网页和接口，前端 `POI_API_BASE` 留空走同站，无需修改前端配置。
+## 代码与验证
 
-### GitHub Pages 前端 + Render 后端
-
-1. 先部署上述 Render 后端，取得真实 HTTPS 服务地址。
-2. 修改 `frontend/config.js` 中的 `window.POI_API_BASE` 为该地址；根目录 `config.js` 同步使用同一个值。
-3. 在 Render 设置 `ALLOWED_ORIGINS=https://weionly427-gif.github.io`，多个来源用逗号分隔。后端只为同源和配置的来源返回 CORS 头，支持 JSON POST 预检。
-4. GitHub Pages 使用 main 分支根目录发布，根目录 `index.html`、`config.js` 为静态发布文件；页面与 `frontend/` 内容保持同步。也可使用其他静态发布流程，但需一并发布这两个文件。
-
-尚未填入 Render 地址时，Pages 页面会提示后端尚未配置。上传代码不等于已经启用 Pages 或部署 Render。CORS 只约束浏览器跨域访问，不是 API 身份认证。
-
-## 当前实现与边界
-
-| 路径 | 用途 |
+| 路径 | 作用 |
 |---|---|
-| `web.mjs`、`cli.mjs` | 网页服务与命令行入口 |
-| `src/agent.mjs` | 导出下方同一份 MVP Agent，避免网页和评测分叉 |
-| [doubao/src/agent.doubao.mjs](doubao/src/agent.doubao.mjs) | 实际解析、校验、重试实现 |
-| [doubao/rules/](doubao/rules/) | 权威规格、单轮对话规则和类别字典 |
-| `src/home-search.mjs` | 高德查询；读取新版 landmark/district/city 的 name |
-| `frontend/` | 网页与公开 API 地址配置 |
-| [doubao/benchmark/](doubao/benchmark/) | 100 条语义用例、严格评分器、回归测试与模型配置 |
-| `tests/unit/` | 解析回归、检索边界和模拟外部服务的 HTTP 集成测试 |
-| `docs/logs/`、`tests/codex/`、`tests/doubao/` | 旧版实践与历史评测，部分脚本不适用于当前 schema |
+| [frontend/engine.mjs](frontend/engine.mjs) | 浏览器和后端共用的条件核验、排序及放宽建议 |
+| [frontend/demo.mjs](frontend/demo.mjs) | 示例数据、本地解析和短指令 |
+| [frontend/app.mjs](frontend/app.mjs) | 手机和桌面界面、详情、收藏与调试 |
+| [src/home-search.mjs](src/home-search.mjs) | 地标检索、候选合并与高德字段转换 |
+| [doubao/src/agent.doubao.mjs](doubao/src/agent.doubao.mjs) | 在线模型请求、字段校验与输出重试 |
+| [tests/unit/](tests/unit/) | 使用模拟外部服务的离线回归测试 |
+| [doubao/benchmark/](doubao/benchmark/) | 语义用例、评分器与历史评测 |
 
-`rules/kinds.json` 供检索展示使用，与 `doubao/rules/kinds.doubao.json` 同步。根目录 Agent、检索文件仅转发到 src；根目录规格文档仅提供当前文档链接。
-
-检索支持单一目标、显式城市/地标、顶层距离 lte/lt 上限，以及已有的人均价格比较过滤。默认周边半径 3 公里是检索策略，不是模型推断的用户条件。商圈/区县按查询到的中心周边搜索，未核验行政边界。多目标 any_of 尚不执行检索；评分、评价数、营业状态、停车、其他硬条件、组合条件及软偏好尚未完整核验，页面摘要会注明附加条件尚未核验。解析成功不表示检索结果满足全部条件。
-
-## 模型实测
-
-[2026-12-11 测评报告](doubao/benchmark/reports/20261211-225926/evaluation-summary.md)：5 个模型各 100 条，共 500 条模型×用例结果。GLM 5.3 Flash 按用户确认单独开启思考，其余 4 个关闭。该结果验证语义解析，不代表高德检索或部署链路通过率。
-
-重新调用真实模型前，先按 [评测说明](doubao/benchmark/benchmark-mvp.doubao.md) 执行模型发现。真实评测会消耗 API 额度；`npm test` 使用模拟响应，不调用真实外部服务。
+[2026-12-11 测评](doubao/benchmark/reports/20261211-225926/evaluation-summary.md) 来自 v0.6 的语义解析快照。本版更新了提示词和评分器，未重新跑付费模型评测。历史日志与旧版脚本可供参考。

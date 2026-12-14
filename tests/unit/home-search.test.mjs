@@ -22,7 +22,7 @@ test('200、300、500米实际参数、边界过滤和摘要一致',async()=>{
     assert.deepEqual(search.places.map(p=>p.distance),[0,100,200,300,439,500].filter(d=>d<=radius));
     assert.deepEqual(search.places.map(p=>p.ordinal),search.places.map((_,i)=>i+1));
     assert.ok(search.message.includes(`周边 ${radius} 米`));
-    assert.ok(!search.message.includes('尚未核验'));
+    assert.equal(search.unverified.length,4);assert.ok(search.unverified.every(p=>p.distance===null));
   }
 });
 test('默认3公里、1公里改2公里，以及更换地标',async()=>{
@@ -79,7 +79,8 @@ test('保留价格过滤，其他硬条件不会被宣称已核验',async()=>{
   const result=await homeSearch(value,{city:'上海',anchor:''},async()=>new Response(JSON.stringify({status:'1',pois:[
     {id:'a',name:'便宜餐厅',business:{cost:'80'}}, {id:'b',name:'贵餐厅',business:{cost:'101'}}, {id:'c',name:'未知价格'}
   ]})),'test');
-  assert.deepEqual(result.places.map(p=>p.name),['便宜餐厅']);
+  assert.deepEqual(result.places,[]);
+  assert.deepEqual(result.unverified.map(p=>p.name),['便宜餐厅','未知价格']);
   assert.ok(result.message.includes('附加条件尚未核验'));
 });
 

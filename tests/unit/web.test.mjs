@@ -35,7 +35,7 @@ test('网页→解析→高德链路与跨域预检（外部服务使用模拟�
     assert.equal(preflight.headers.get('access-control-allow-origin'),origin);
     assert.equal((await fetch(base+'/parse',{method:'OPTIONS',headers:{Origin:'https://example.invalid'}})).status,403);
     const page=await (await fetch(base+'/')).text();
-    assert.ok(page.includes('单轮地点推荐'));
+    assert.ok(page.includes('觅点'));
     assert.ok(page.includes('./config.js'));
     const config=await (await fetch(base+'/config.js')).text();
     assert.ok(config.includes('POI_API_BASE'));
