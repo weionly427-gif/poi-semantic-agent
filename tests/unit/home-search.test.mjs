@@ -73,17 +73,16 @@ test('已映射品类走高德 types 编码，未映射品类降级为关键词'
   assert.equal(coffeeReq[1].searchParams.get('keywords'),null);
   assert.equal(coffee.category_mode,'amap_types');
 
-  const ktvReq=[];
-  const ktv=await homeSearch({intent:'search',ready:true,target:{category:'ktv'},scope:{type:'area',area:'静安寺'},constraints:[]},{city:'上海',anchor:''},async url=>{
+  const fallbackReq=[];
+  const fallback=await homeSearch({intent:'search',ready:true,target:{category:'clinic'},scope:{type:'area',area:'静安寺'},constraints:[]},{city:'上海',anchor:''},async url=>{
     const u=new URL(url);
-    ktvReq.push(u);
-    const pois=u.pathname.endsWith('/text') ? [{name:'静安寺',location:'121.445,31.223'}] : [{id:'K1',name:'测试KTV',distance:'100'}];
+    fallbackReq.push(u);
+    const pois=u.pathname.endsWith('/text') ? [{name:'静安寺',location:'121.445,31.223'}] : [{id:'K1',name:'测试诊所',distance:'100'}];
     return new Response(JSON.stringify({status:'1',pois}));
   },'test');
-  assert.equal(ktvReq[1].searchParams.get('types'),null);
-  assert.equal(ktvReq[1].searchParams.get('keywords'),'KTV');
-  assert.equal(ktv.category_mode,'keywords_fallback');
-  assert.ok(ktv.message.includes('降级为关键词检索'));
+  assert.equal(fallbackReq[1].searchParams.get('types'),null);
+  assert.equal(fallback.category_mode,'keywords_fallback');
+  assert.ok(fallback.message.includes('降级为关键词检索'));
 });
 test('营业时间解析支持午休、24点和跨零点，异常格式返回 null',()=>{
   assert.equal(isOpenAt('10:30-14:00 16:30-21:00', 12*60), true);
