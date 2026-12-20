@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苏维 · 产品经理作品集｜车机 POI 语义检索 Agent</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --subtle: #f7f8fa;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-bg: #eff6ff;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      height: 54px; gap: 10px;
+    }
+    .brand { font-size: 14px; font-weight: 700; }
+    .brand span { color: var(--muted); font-weight: 500; margin-left: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--subtle); }
+    .btn-dark { background: var(--text); color: #fff; border-color: var(--text); }
+    .btn-dark:hover { opacity: 0.9; background: var(--text); }
+
+    /* Hero / Card */
+    .hero { padding: 44px 0 34px; border-bottom: 1px solid var(--border); }
+    .profile-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .profile-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .profile-role {
+      display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600;
+      color: var(--accent); background: var(--accent-bg); padding: 2px 10px; border-radius: 99px;
+      vertical-align: middle;
+    }
+    .profile-note { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    h1 { font-size: 30px; line-height: 1.24; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .lead { font-size: 15px; color: #374151; max-width: 720px; }
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px;
+    }
+    .kpi {
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .kpi strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi span { font-size: 12px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 36px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    .sec-kicker {
+      font-size: 11.5px; font-weight: 700; color: var(--accent);
+      letter-spacing: 0.04em; margin-bottom: 4px;
+    }
+    h2 { font-size: 21px; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .sec-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; max-width: 740px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card {
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: #fff;
+    }
+    .card.subtle { background: var(--subtle); }
+    .card h3 { font-size: 14.5px; margin-bottom: 6px; }
+    .card p, .card li { font-size: 13px; color: #374151; }
+    .card ul { padding-left: 16px; }
+
+    /* Before / After Cockpit Mockup Cards */
+    .ba-box {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .ba-head {
+      padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ba-head.bad { background: var(--red-bg); color: var(--red); }
+    .ba-head.good { background: var(--green-bg); color: var(--green); }
+    .ba-body { padding: 14px; background: #fff; font-size: 13px; }
+    .poi-mini {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .poi-mini.warn { background: var(--amber-bg); border-color: #fde68a; }
+    .poi-mini.ok { background: var(--subtle); }
+    .poi-name { font-weight: 700; font-size: 13px; }
+    .poi-meta { font-size: 11.5px; color: var(--muted); }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .pill-blue { background: var(--accent-bg); color: var(--accent); }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+
+    /* Flow */
+    .flow {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .node {
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+    }
+    .node.hl { background: var(--accent-bg); border-color: #bfdbfe; }
+    .node small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .node strong { display: block; font-size: 13px; margin: 2px 0; }
+    .node span { font-size: 11.5px; color: var(--muted); line-height: 1.4; display: block; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+    }
+    th { font-size: 11.5px; color: var(--muted); background: var(--subtle); font-weight: 600; }
+
+    /* Interactive Demo */
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .tab {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .console {
+      background: #111827; color: #f9fafb; border-radius: 12px; padding: 15px; font-size: 13px;
+    }
+
+    .callout {
+      margin-top: 12px; padding: 12px 14px; border-radius: 0 10px 10px 0;
+      border-left: 3px solid var(--accent); background: var(--subtle); font-size: 12.5px; color: #374151;
+    }
+    .callout.amber { border-left-color: #d97706; background: var(--amber-bg); color: #78350f; }
+
+    footer {
+      padding: 24px 0 48px; text-align: center; font-size: 12.5px; color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      h1 { font-size: 24px; }
+      .kpi-row, .grid-2, .grid-3, .flow { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .topbar, .tabs { display: none !important; }
+      section { padding: 18px 0; break-inside: avoid; }
+      .hero { padding: 18px 0; }
+      .console { background: #f3f4f6 !important; color: #111827 !important; border: 1px solid #d1d5db; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">苏维 <span>· 产品经理作品集</span></div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn" href="https://github.com/weionly427-gif/poi-semantic-agent" target="_blank" rel="noopener">GitHub 源码</a>
+        <button class="btn btn-dark" onclick="window.print()">导出 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="profile-row">
+        <div>
+          <span class="profile-name">苏维</span>
+          <span class="profile-role">产品经理</span>
+          <div class="profile-note">个人独立项目 · 工具型 Agent</div>
+        </div>
+      </div>
+
+      <h1>车机 POI 语义检索 Agent</h1>
+      <p class="lead">
+        帮驾驶员用<strong>一句模糊口语</strong>完成多条件找店（位置、预算、评分、营业状态）。核心判断：<strong>只让大模型做它擅长的语义理解，数据查询交给高德 API，精确过滤与安全降级交给写死的后端规则。</strong>
+      </p>
+
+      <div class="kpi-row">
+        <div class="kpi"><strong>97% / 1.64s</strong><span>DeepSeek V4.1 Flash<br>100条用例通过率 / P95</span></div>
+        <div class="kpi"><strong>20 个</strong><span>已核实高德官方<br><code>types</code> 6位分类码</span></div>
+        <div class="kpi"><strong>337 条</strong><span>日志审计真实样本<br>发现 11% 缺人均等脏数据</span></div>
+        <div class="kpi"><strong>3 级降级</strong><span>在线高德 + 离线自研<br>9类异常全覆盖</span></div>
+      </div>
+    </div>
+
+    <!-- 1. Why AI -->
+    <section>
+      <div class="sec-kicker">01 · 业务痛点与为什么非用 AI</div>
+      <h2>开车场景下，传统搜索为什么不够用？</h2>
+      <p class="sec-sub">司机不能低头在车机屏幕上点 5 层筛选条件。只有把“口语理解”交给大模型，才能真正降低驾驶中的操作负担。</p>
+
+      <div class="grid-2">
+        <div class="card subtle">
+          <h3>❌ 传统关键词 / 下拉筛选的局限</h3>
+          <ul>
+            <li><strong>多条件组合失灵</strong>：直接搜“静安寺附近人均80以内现在开门的川菜”，地图关键词检索会漏条件或乱返回。</li>
+            <li><strong>交互成本过高</strong>：先选品类、再拖距离、再筛价格、再勾营业中——开车时操作不安全。</li>
+            <li><strong>表达太口语</strong>：“离我近点”“别太贵”“还没关门”无法靠固定关键词穷举。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:#bfdbfe;background:var(--accent-bg);">
+          <h3>✅ 为什么适合「LLM + 规则」混合方案</h3>
+          <ul>
+            <li><strong>AI 只干一件事</strong>：把模糊人话稳定翻译成结构化 JSON（目标、地标、硬条件、软偏好）。</li>
+            <li><strong>不让 AI 瞎编店铺</strong>：真实数据来自高德 POI 2.0，彻底规避推荐不存在店铺的幻觉。</li>
+            <li><strong>确定性交给代码</strong>：比价格、算营业时间（含午休/跨夜）、排距离全由后端规则执行。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Before / After Visual Comparison -->
+    <section>
+      <div class="sec-kicker">02 · 改前 vs 改后（真实案例直观对比）</div>
+      <h2>用户端实际看到了什么变化？</h2>
+      <p class="sec-sub">用本地 337 条实测日志里的两个真实翻车场景，对比优化前后的车机返回结果。</p>
+
+      <div class="grid-2">
+        <!-- Case A -->
+        <div class="ba-box">
+          <div class="ba-head bad"><span>改前 · 搜“静安寺附近咖啡店”</span><span>关键词硬搜</span></div>
+          <div class="ba-body">
+            <div class="poi-mini warn">
+              <div><div class="poi-name">蜜雪冰城(静安寺店)</div><div class="poi-meta">类别：冷饮店 · 30m</div></div>
+              <span class="pill pill-red">品类混入</span>
+            </div>
+            <div class="poi-mini ok">
+              <div><div class="poi-name">皮爷咖啡(愚园路店)</div><div class="poi-meta">类别：咖啡厅 · 147m</div></div>
+              <span class="pill pill-green">匹配</span>
+            </div>
+          </div>
+        </div>
+        <div class="ba-box">
+          <div class="ba-head good"><span>改后 · 映射官方 types=050500</span><span>分类精准</span></div>
+          <div class="ba-body">
+            <div class="poi-mini ok">
+              <div><div class="poi-name">皮爷咖啡(愚园路店)</div><div class="poi-meta">types=050500 · 营业中</div></div>
+              <span class="pill pill-green">首选推荐</span>
+            </div>
+            <div class="poi-mini ok">
+              <div><div class="poi-name">Blue Bottle 蓝瓶咖啡</div><div class="poi-meta">types=050500 · 营业中</div></div>
+              <span class="pill pill-green">首选推荐</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case B -->
+        <div class="ba-box">
+          <div class="ba-head bad"><span>改前 · 搜“人均 300 元以上餐厅”</span><span>未核验条件</span></div>
+          <div class="ba-body">
+            <div class="poi-mini warn">
+              <div><div class="poi-name">五分之一·白领餐厅</div><div class="poi-meta">人均 ¥110 · 摘要：附加条件尚未核验</div></div>
+              <span class="pill pill-red">严重超差</span>
+            </div>
+            <div class="poi-mini warn">
+              <div><div class="poi-name">王家沙点心店</div><div class="poi-meta">人均 ¥47 · 缺价格店也被静默丢弃</div></div>
+              <span class="pill pill-red">严重超差</span>
+            </div>
+          </div>
+        </div>
+        <div class="ba-box">
+          <div class="ba-head good"><span>改后 · 三值逻辑 + 默认营业中</span><span>透明分桶</span></div>
+          <div class="ba-body">
+            <div class="poi-mini ok">
+              <div><div class="poi-name">符合条件且营业中店铺</div><div class="poi-meta">后端严格核验 cost ≥ 300 · open_now=true</div></div>
+              <span class="pill pill-green">首选推荐</span>
+            </div>
+            <div class="poi-mini warn">
+              <div><div class="poi-name">未标价格的附近餐厅</div><div class="poi-meta">不瞎猜不硬踢，供用户自行电话确认</div></div>
+              <span class="pill pill-amber">待确认：价格未知</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Architecture & Model Trade-off -->
+    <section>
+      <div class="sec-kicker">03 · 方案架构与模型三角权衡</div>
+      <h2>效果 × 延迟 × 成本：为什么选 DeepSeek V4.1 Flash？</h2>
+
+      <div class="flow">
+        <div class="node"><small>STEP 1</small><strong>语音 / 前端</strong><span>输入模糊自然语言</span></div>
+        <div class="node hl"><small>STEP 2</small><strong>LLM JSON</strong><span>仅提取结构化意图</span></div>
+        <div class="node"><small>STEP 3</small><strong>高德 POI 2.0</strong><span>types / radius / sortrule</span></div>
+        <div class="node hl"><small>STEP 4</small><strong>规则引擎</strong><span>三值过滤 + 营业优先</span></div>
+        <div class="node"><small>STEP 5</small><strong>结果与降级</strong><span>透明播报数据源状态</span></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="border-color:#93c5fd;background:var(--accent-bg);">
+          <span class="pill pill-blue" style="margin-bottom:6px;">最终选型</span>
+          <h3>DeepSeek V4.1 Flash</h3>
+          <p><strong>97%</strong> 通过率 · P50 <strong>1.04s</strong> · P95 <strong>1.64s</strong></p>
+          <p style="margin-top:4px;font-size:12px;color:var(--muted);">轻量化 Flash 档位，单次调用成本远低于旗舰推理模型，兼顾速度与 JSON 稳定性。</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-red" style="margin-bottom:6px;">淘汰原因：慢</span>
+          <h3>GLM 5.3 Flash</h3>
+          <p><strong>98%</strong> 通过率 · P50 <strong>4.68s</strong> · P95 <strong>14.96s</strong></p>
+          <p style="margin-top:4px;font-size:12px;color:var(--muted);">多 1% 准确率换延迟慢近 9 倍，车机场景下车辆已开过路口，不划算。</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-amber" style="margin-bottom:6px;">淘汰原因：准度不足</span>
+          <h3>Qwen 3.5 9B</h3>
+          <p><strong>89%</strong> 通过率</p>
+          <p style="margin-top:4px;font-size:12px;color:var(--muted);">复杂多条件提取稳定性不足，容易漏字段或结构违规。</p>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-top:12px;">
+        <button class="tab active" onclick="simLatency('ds', this)">▶ 体验 DeepSeek (1.6s)</button>
+        <button class="tab" onclick="simLatency('glm', this)">▶ 体验 GLM (15.0s)</button>
+      </div>
+      <div class="console" id="latencyBox">点击体验等待体感。</div>
+
+      <div class="callout amber">
+        <strong>数据边界说明：</strong>P50/P95 为 MVP 阶段在统一第三方推理平台（硅基流动，用于控制变量横向初筛）的实测值；正式上车前需在目标部署环境重新压测延迟与实际计费成本。
+      </div>
+    </section>
+
+    <!-- 4. Golden Dataset Evals -->
+    <section>
+      <div class="sec-kicker">04 · 评测集构建（Evals）</div>
+      <h2>黄金测试样本长什么样？（节选 4 条）</h2>
+      <p class="sec-sub">结合 <strong>337 条本地日志审计</strong>、<strong>公开基准 <code>AgenticPOIBench</code>（199 条多城样本）</strong> 及 <strong>50 条离线契约 Benchmark</strong>（50/50 通过），确保规则迭代不回归。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>测试场景 / 原话</th>
+              <th>预期规则 / 参数动作</th>
+              <th>实测结果 / 收获</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>“万达广场附近最近咖啡店”</td>
+              <td><code>types=050500</code> + <code>sortrule=distance</code> + 地标 <code>page_size=5</code></td>
+              <td>成功切距离排序并返回 2 个同名万达候选（<code>anchor_candidates</code>）</td>
+              <td><span class="pill pill-green">通过</span></td>
+            </tr>
+            <tr>
+              <td>“静安寺附近人均 80 以内餐厅”（含缺价格店）</td>
+              <td>超预算踢掉；<code>cost=""</code> 进 <code>unverified</code>（价格未知）</td>
+              <td>审计发现真实数据约 <strong>11%</strong> 缺价格，已彻底杜绝静默丢店</td>
+              <td><span class="pill pill-green">通过</span></td>
+            </tr>
+            <tr>
+              <td>下午 15:00 搜餐厅（含午休店 / 跨夜店）</td>
+              <td>解析 <code>10:30-14:00 16:30-21:00</code> 与 <code>11:00-02:00</code></td>
+              <td>默认首选营业中，午休店正确剔除，极端全打烊才触发降级</td>
+              <td><span class="pill pill-green">通过</span></td>
+            </tr>
+            <tr>
+              <td>“静安寺附近网红、免费停车、米其林餐厅”</td>
+              <td>L1 代理高分热门 / L2 弱停车提示 / L3 明确不支持</td>
+              <td>返回 <code>fallbacks: [L1, L2, L3]</code>，零幻觉诚实播报边界</td>
+              <td><span class="pill pill-green">通过</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Degradation & Red Lines -->
+    <section>
+      <div class="sec-kicker">05 · 车机级降级与放宽红线</div>
+      <h2>在线高德 + 离线自研导航：4 档切换与放宽顺序</h2>
+      <p class="sec-sub">放宽优先级：<strong>软偏好/评分小降 → 半径扩大(1→3→5km) → 价格小幅放宽(+20%) → 全打烊降级</strong>。绝对红线：<strong>绝不悄悄动目标品类、城市地标、指定品牌</strong>。</p>
+
+      <div class="tabs">
+        <button class="tab active" onclick="simDeg('online', this)">正常在线</button>
+        <button class="tab" onclick="simDeg('weak', this)">弱网 / 超时</button>
+        <button class="tab" onclick="simDeg('offline', this)">隧道离线</button>
+        <button class="tab" onclick="simDeg('closed', this)">全打烊降级</button>
+        <button class="tab" onclick="simDeg('trendy', this)">网红 + 免费停车</button>
+      </div>
+      <div class="console" id="degBox"></div>
+    </section>
+
+    <!-- 6. Honest Boundaries -->
+    <section>
+      <div class="sec-kicker">06 · 当前边界与二期规划</div>
+      <h2>已落地 vs 未实现</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>当前已落地</h3>
+          <ul>
+            <li>LLM 结构化 JSON + 高德 POI 2.0（<code>text</code> / <code>around</code>）</li>
+            <li>20 个官方 <code>types</code> 映射 + 未映射品类降级关键词</li>
+            <li>三值逻辑（通过/踢掉/待确认）+ 默认营业中与全打烊降级</li>
+            <li>脱敏 <code>trace</code> 日志（隐藏 Key）+ 9/9 核心单测通过</li>
+          </ul>
+        </div>
+        <div class="card subtle">
+          <h3>二期规划（待实现）</h3>
+          <ul>
+            <li>高德路径规划 API（沿途搜、驾车/步行耗时、绕路时间）</li>
+            <li>自研离线 POI 引擎真机联调与弱网自动熔断</li>
+            <li>第三方口碑数据源（补齐网红标签与真实评论数）</li>
+            <li>官方 API / 私有化部署下的高并发与 Token 成本压测</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      苏维 · 产品经理作品集 · <a href="https://github.com/weionly427-gif/poi-semantic-agent" target="_blank" rel="noopener" style="color:var(--accent);">GitHub 源码</a>
+    </div>
+  </footer>
+
+  <script>
+    let latTimer = null;
+    function simLatency(which, btn) {
+      btn.parentElement.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      clearInterval(latTimer);
+      const box = document.getElementById('latencyBox');
+      const total = which === 'ds' ? 1.6 : 15.0;
+      let t = 0;
+      box.innerHTML = '🚗 语音指令发出… 已等待 <strong>0.0s</strong>';
+      latTimer = setInterval(() => {
+        t += 0.2;
+        if (t >= total) {
+          clearInterval(latTimer);
+          const panelText = which === 'ds'
+            ? '1.6s 返回结果：还没开到路口，已展示“新白鹿餐厅 ¥65（营业中）”。'
+            : '15.0s 返回结果：车辆已驶过约 300 米，错过转向路口。';
+          box.innerHTML = panelText;
+        } else {
+          box.innerHTML = `等待模型返回… <strong>${t.toFixed(1)}s</strong>`;
+        }
+      }, 200);
+    }
+
+    const degData = {
+      online: ['🟢 在线 · 高德 POI 2.0', '上海 · 静安寺周边 3 公里 · 高德距离排序', '优先返回营业中店铺；缺价格店铺单独放入「待确认」区并贴标签。'],
+      weak: ['🟡 弱网 · 自动兜底', '网络较慢，已使用快速检索/离线导航数据', 'LLM >2.5s 改走本地词典抓品类+距离；高德超时自动切自研离线库并提醒非实时。'],
+      offline: ['⚪ 离线模式 · 自研导航库', '当前无网络，仅按品类与距离检索', '价格/评分/实时营业状态全部标「待联网确认」，恢复联网后可一键刷新。'],
+      closed: ['🟠 极端降级 · 全打烊', '当前暂无营业中地点，已降级展示已打烊地点', '标记 closed_fallback: true；若用户明说“必须开门”则绝不混入打烊店。'],
+      trendy: ['🔵 能力边界 · L1 + L2', '高德无网红/评论数数据，已按高分热门筛选；无法确认是否免费停车，建议提前确认', '网红代理 rating≥4.6 + weight 排序；免费停车仅匹配停车线索。']
+    };
+    function simDeg(k, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const [b, m, d] = degData[k];
+      document.getElementById('degBox').innerHTML =
+        `<div style="font-weight:700;margin-bottom:5px;">${b}</div>` +
+        `<div style="color:#93c5fd;margin-bottom:5px;">播报：${m}</div>` +
+        `<div style="color:#d1d5db;font-size:12.5px;">${d}</div>`;
+    }
+    simDeg('online');
+  </script>
+</body>
+</html>
