@@ -388,9 +388,9 @@
               <td><span class="pill pill-green">通过</span></td>
             </tr>
             <tr>
-              <td>“静安寺附近网红、免费停车、米其林餐厅”</td>
-              <td>L1 代理高分热门 / L2 弱停车提示 / L3 明确不支持</td>
-              <td>返回 <code>fallbacks: [L1, L2, L3]</code>，零幻觉诚实播报边界</td>
+              <td>“静安寺附近免费停车、米其林餐厅”</td>
+              <td>L2 弱停车线索提示 / L3 明确不支持</td>
+              <td>返回 <code>fallbacks: [L2, L3]</code>，零幻觉诚实播报边界</td>
               <td><span class="pill pill-green">通过</span></td>
             </tr>
           </tbody>
@@ -409,7 +409,7 @@
         <button class="tab" onclick="simDeg('weak', this)">弱网 / 超时</button>
         <button class="tab" onclick="simDeg('offline', this)">隧道离线</button>
         <button class="tab" onclick="simDeg('closed', this)">全打烊降级</button>
-        <button class="tab" onclick="simDeg('trendy', this)">网红 + 免费停车</button>
+        <button class="tab" onclick="simDeg('parking', this)">免费停车（缺字段）</button>
       </div>
       <div class="console" id="degBox"></div>
     </section>
@@ -476,7 +476,7 @@
       weak: ['🟡 弱网 · 自动兜底', '网络较慢，已使用快速检索/离线导航数据', 'LLM >2.5s 改走本地词典抓品类+距离；高德超时自动切自研离线库并提醒非实时。'],
       offline: ['⚪ 离线模式 · 自研导航库', '当前无网络，仅按品类与距离检索', '价格/评分/实时营业状态全部标「待联网确认」，恢复联网后可一键刷新。'],
       closed: ['🟠 极端降级 · 全打烊', '当前暂无营业中地点，已降级展示已打烊地点', '标记 closed_fallback: true；若用户明说“必须开门”则绝不混入打烊店。'],
-      trendy: ['🔵 能力边界 · L1 + L2', '高德无网红/评论数数据，已按高分热门筛选；无法确认是否免费停车，建议提前确认', '网红代理 rating≥4.6 + weight 排序；免费停车仅匹配停车线索。']
+      parking: ['🔵 能力边界 · 字段缺失降级', '无法确认是否免费停车，建议提前确认', '仅匹配有停车线索的店铺，不把未知状态误标为免费停车。']
     };
     function simDeg(k, btn) {
       if (btn) {
