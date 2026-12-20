@@ -40,7 +40,7 @@ test('严格小于保留边界区别，多个上限取交集，偏好不改变�
   assert.deepEqual(search.places.map(p=>p.distance),[0,100]);
   const other=await run([{field:'wait_time',op:'lte',value:200,unit:'m'}]);
   assert.equal(other.requests[1].searchParams.get('radius'),'3000');
-  assert.ok(other.search.message.includes('尚未核验'));
+  assert.ok(other.search.message.includes('当前地图数据暂不支持“实时等位时间”'));
 });
 test('无中心、无效单位和超出接口范围时不忽略用户距离',async()=>{
   for(const [value,unit,area] of [[200,'m',''],[200,'min','静安寺'],[51,'km','静安寺']]){
@@ -60,7 +60,7 @@ test('显式城市覆盖首页城市，纯城市搜索不沿用首页地标',asy
   assert.equal(requests.length,1);
   assert.equal(requests[0].pathname,'/v5/place/text');
   assert.equal(requests[0].searchParams.get('region'),'西安');
-  assert.equal(requests[0].searchParams.get('keywords'),'博物馆');
+  assert.equal(requests[0].searchParams.get('types'),'140100');
 });
 
 test('商圈使用新版 name，并标明未核验区域边界',async()=>{
@@ -82,5 +82,53 @@ test('保留价格过滤，其他硬条件不会被宣称已核验',async()=>{
   assert.deepEqual(result.places,[]);
   assert.deepEqual(result.unverified.map(p=>p.name),['便宜餐厅','未知价格']);
   assert.ok(result.message.includes('附加条件尚未核验'));
+});
+
+test('偏好最近切 distance 排序，地标多候选与 trace 脱敏生效',async()=>{
+  const requests=[];
+  const value={intent:'search',ready:true,target:{category:'coffee_shop'},scope:{type:'landmark',name:'万达广场'},preferences:[{field:'distance',direction:'lower'}]};
+  const result=await homeSearch(value,{city:'上海',anchor:''},async url=>{
+    const u=new URL(url);
+    requests.push(u);
+    const pois=u.pathname.endsWith('/text')
+      ? [{id:'A1',name:'五角场万达广场',location:'121.514,31.300'},{id:'A2',name:'周浦万达广场',location:'121.573,31.116'}]
+      : [{id:'C1',name:'最近咖啡',distance:50}];
+    return new Response(JSON.stringify({status:'1',pois}));
+  },'super-secret');
+  assert.equal(requests[0].searchParams.get('page_size'),'5');
+  assert.equal(requests[1].searchParams.get('sortrule'),'distance');
+  assert.equal(requests[1].searchParams.get('types'),'050500');
+  assert.equal(result.anchor_candidates.length,2);
+  assert.ok(result.message.includes('高德距离排序'));
+  assert.ok(result.trace.every(t=>t.url.includes('key=***')&&!t.url.includes('super-secret')));
+});
+
+test('未映射品类降级为关键词检索，并支持 L1/L2/L3 降级',async()=>{
+  const fbReq=[];
+  const fb=await homeSearch({intent:'search',ready:true,target:{category:'clinic'},scope:{type:'landmark',name:'静安寺'}},{city:'上海',anchor:''},async url=>{
+    const u=new URL(url);
+    fbReq.push(u);
+    return new Response(JSON.stringify({status:'1',pois:u.pathname.endsWith('/text')?[{name:'静安寺',location:'121.445,31.223'}]:[{id:'1',name:'测试诊所',distance:100}]}));
+  },'test');
+  assert.equal(fbReq[1].searchParams.get('types'),null);
+  assert.equal(fb.category_mode,'keywords_fallback');
+  assert.ok(fb.message.includes('降级为关键词检索'));
+
+  const fb2Req=[];
+  const fb2=await homeSearch({
+    intent:'search',ready:true,target:{category:'restaurant'},scope:{type:'landmark',name:'静安寺'},
+    preferences:[{field:'distance',direction:'lower'}],
+    constraints:[{field:'trendy',op:'eq',value:true},{field:'free_parking',op:'eq',value:true},{field:'michelin',op:'eq',value:true}]
+  },{city:'上海',anchor:''},async url=>{
+    const u=new URL(url);
+    fb2Req.push(u);
+    return new Response(JSON.stringify({status:'1',pois:u.pathname.endsWith('/text')?[{name:'静安寺',location:'121.445,31.223'}]:[
+      {id:'1',name:'高分有停车',distance:100,business:{rating:'4.8',opentime_today:'24小时营业'},children:[{name:'地下停车场'}]},
+      {id:'2',name:'低分店',distance:50,business:{rating:'4.1',opentime_today:'24小时营业'}}
+    ]}));
+  },'test');
+  assert.equal(fb2Req[1].searchParams.get('sortrule'),'weight');
+  assert.deepEqual(fb2.places.map(p=>p.name),['高分有停车']);
+  assert.deepEqual(fb2.fallbacks.map(f=>f.level),['L1','L2','L3']);
 });
 

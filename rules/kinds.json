@@ -125,6 +125,28 @@
     "x-note": "LLM 输出 other 或低频 key 时，先用全量 aliases 二次匹配，再走 canonical，最后按大类兜底；原始说法留在 poi.raw_text 与 ambiguities.raw，可追溯。"
   },
   "data_issues": [],
+  "amap_types_map": {
+    "restaurant": "050000",
+    "coffee_shop": "050500",
+    "gas": "010100",
+    "charger": "011100",
+    "parking": "150900",
+    "mall": "060100",
+    "convenience_store": "060200",
+    "supermarket": "060400",
+    "hotel": "100100",
+    "public_restroom": "200300",
+    "hospital": "090100",
+    "bar_or_pub": "080304",
+    "atm": "160300",
+    "museum": "140100",
+    "bank": "160100",
+    "park_recreation_area": "110101",
+    "cinema": "080601",
+    "pharmacy": "090601",
+    "post_office": "070400",
+    "ktv": "080302"
+  },
   "items": [
     {
       "key": "mall",
